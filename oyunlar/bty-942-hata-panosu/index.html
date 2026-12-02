@@ -483,6 +483,8 @@ html[data-hareket="kapali"] *,html[data-hareket="kapali"] *::before,html[data-ha
 
 /* Varsayılan boyutta kayıt tablosu da kaydırmasız sığsın */
 .kayit-tablo th{width:28%}
+.algo .satir-btn:disabled:hover{border-color:var(--kart-cizgi);background:var(--gri-acik)}
+.algo .satir-btn.hatali:disabled,.algo .satir-btn.hatali:disabled:hover{border-color:var(--yanlis);background:var(--yanlis-acik);color:var(--murekkep)}
 </style>
 <style>
 /* Düğümlerdeki ✓ / ✗ işaretleri (SVG) */
@@ -1520,14 +1522,14 @@ function algoYaz(kap, satirlar, dugme){
   /* 6 satır: 2 hak. Hak bitince 4. adım doğru cevap olarak gösterilir. */
   var hak2 = 2;
   function bulBitti(b, gosterildi){
-    D.secildi = true; b.classList.add('hatali'); b.querySelector('.durum').innerHTML = IK.x;
+    D.secildi = true; b.classList.add('hatali');
+    if (!gosterildi) b.querySelector('.durum').innerHTML = IK.x;
     $$('#g2-algo .satir-btn').forEach(function(x){ if (x !== b) x.disabled = true; });
     durumYaz(akis, 'hes', 'hata');
     var f = D.ilk;
     $('.fark', sec).textContent = 'Birim testi: ' + etiket(f.v) + ' için ' + f.bek + ' TL yerine ' + f.cik + ' TL hesaplandı.';
     if (gosterildi){
-      b.querySelector('.durum').insertAdjacentHTML('beforebegin', cevapEtiket());
-      b.setAttribute('aria-label', b.getAttribute('aria-label') + ' (doğru cevap)');
+      b.setAttribute('aria-label', b.getAttribute('aria-label') + ' (hatalı adım)');
       bildirIlerle('Doğru cevap: 4. adım. Fiyat ile adet çarpılacağına toplanıyor.', 'bilgi', function(){ asama(sec, 'kayit'); });
     } else {
       bildirIlerle('Hata bu adımda. Diyagram da aynı adımı aktarmış.', 'iyi', function(){ asama(sec, 'kayit'); });
