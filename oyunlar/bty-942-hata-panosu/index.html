@@ -473,6 +473,16 @@ html[data-hareket="kapali"] *,html[data-hareket="kapali"] *::before,html[data-ha
 .hak-satir .haklar{font-size:calc(24px * var(--fs));gap:8px}
 .hak-satir .hak{width:18px;height:18px}
 .hak-satir[hidden]{display:none}
+
+/* İlerleten dönütün çarpısı: şeridin sağında */
+#bildirim .kapat{flex:0 0 auto;margin-left:auto;width:52px;height:52px;display:flex;align-items:center;justify-content:center;border-radius:50%;
+  border:2px solid rgba(255,255,255,.85);background:rgba(255,255,255,.14);color:#fff;cursor:pointer;padding:0}
+#bildirim .kapat svg{width:26px;height:26px}
+#bildirim .kapat:hover{background:rgba(255,255,255,.28)}
+#bildirim .kapat:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+/* Varsayılan boyutta kayıt tablosu da kaydırmasız sığsın */
+.kayit-tablo th{width:28%}
 </style>
 <style>
 /* Düğümlerdeki ✓ / ✗ işaretleri (SVG) */
@@ -1269,7 +1279,22 @@ function vurguCok(kap, ids){
   $$('.d.aktif', kap).forEach(function(n){ n.classList.remove('aktif'); });
   (ids || []).forEach(function(id){ var n = $('[data-id="'+id+'"]', kap); if (n) n.classList.add('aktif'); });
 }
-function gec(fn, ms){ setTimeout(fn, EBA.hareketAcik ? (ms || 900) : 0); }
+/* İlerleten dönüt: otomatik geçiş yok. Dönüt ekranda kalır, sağındaki çarpıya basılınca ilerlenir. */
+var BEKLEYEN = null;
+/* Hiçbir dönüt kendiliğinden kapanmaz: okuma süresini öğrenci belirler. Sağdaki çarpı dönütü kapatır.
+   İlerleten dönütte (BEKLEYEN) çarpı aynı zamanda sonraki adıma geçirir. */
+function kapatDugme(){
+  var b = $('#bildirim'); if (!b || !b.classList.contains('goster') || $('.kapat', b)) return;
+  var ad = BEKLEYEN ? 'Kapat ve ilerle' : 'Kapat';
+  b.insertAdjacentHTML('beforeend', '<button type="button" class="kapat" aria-label="'+ad+'" title="'+ad+'">' + svgIk('M6 6l12 12M18 6L6 18', 3) + '</button>');
+  var k = $('.kapat', b);
+  if (BEKLEYEN) setTimeout(function(){ k.focus(); }, 50);
+  k.addEventListener('click', function(){ var f = BEKLEYEN; BEKLEYEN = null; b.className = ''; b.innerHTML = ''; if (f) f(); });
+}
+/* Aşama değişince ilerletmeyen eski dönüt ekranda kalmasın */
+var asamaIlk = asama;
+asama = function(sec, ad){ asamaIlk(sec, ad); if (!BEKLEYEN){ var b = $('#bildirim'); if (b){ b.className = ''; b.innerHTML = ''; } } };
+function bildirIlerle(metin, tur, sonra){ BEKLEYEN = sonra; EBA.bildir(metin, tur, 864e5); kapatDugme(); }
 
 /* Seçenek düğmeleri: hak sınırlı. Hak bitince doğru cevap gösterilir, "Devam ediniz." ile sürer. */
 function hakHTML(kalan, toplam, ad){
@@ -1293,15 +1318,14 @@ function secimKur(kap, liste, dogruysa, hak){
   kap.addEventListener('click', function(e){
     var b = e.target.closest('button[data-i]'); if (!b || b.disabled) return;
     var x = liste[+b.getAttribute('data-i')];
-    if (x.dogru){ $$('button', kap).forEach(function(y){ y.disabled = true; }); b.classList.remove('ikincil'); b.classList.add('secildi'); EBA.bildir(x.neden, 'iyi'); dogruysa(x, false); return; }
+    if (x.dogru){ $$('button', kap).forEach(function(y){ y.disabled = true; }); b.classList.remove('ikincil'); b.classList.add('secildi'); bildirIlerle(x.neden, 'iyi', function(){ dogruysa(x, false); }); return; }
     hak--; b.disabled = true; hakEl.innerHTML = hakHTML(hak, TOP);
     if (hak > 0){ EBA.bildir(x.neden, 'kotu'); return; }
     var d = liste.filter(function(y){ return y.dogru; })[0], db = $('button[data-i="'+liste.indexOf(d)+'"]', kap);
     $$('button', kap).forEach(function(y){ y.disabled = true; });
     b.classList.add('yanlis-secim'); db.classList.remove('ikincil'); db.classList.add('secildi');
     db.setAttribute('aria-label', d.m + ' (doğru cevap)');
-    EBA.bildir('Doğru cevap: ' + cumle(d.m) + ' ' + (d.aciklama || d.neden.replace(/^Doğru seçim\.\s*/, '')), 'bilgi', 6000);
-    devamDugme(alt, function(){ dogruysa(d, true); });
+    bildirIlerle('Doğru cevap: ' + cumle(d.m) + ' ' + (d.aciklama || d.neden.replace(/^Doğru seçim\.\s*/, '')), 'bilgi', function(){ dogruysa(d, true); });
   });
 }
 
@@ -1310,9 +1334,9 @@ var YONTEM = [['statik','Statik analiz'],['birim','Birim testi'],['dinamik','Din
 function yontemKur(sec, o){
   var k = $('.asama[data-asama="yontem"]', sec);
   k.innerHTML = '<div class="karar-kart"><div class="bildirim-ust"><img src="'+img('buyutec')+'" alt="Böceği inceleyen büyüteç"><div class="bildirim-ic"><span class="geri-sayim">Yeni hata bildirimi</span>' +
-    '<p class="alinti"><span class="kim">'+o.kim+'</span>'+o.bildirim+'</p></div></div>' +
+    '<p class="alinti"><span class="kim">Bildiren: '+o.kim+'</span>'+o.bildirim+'</p></div></div>' +
     '<h3 class="soru">Hatayı bulmak için bir yöntem seçiniz.</h3><div class="secenekler" id="'+sec.id+'-yontem"></div></div>';
-  secimKur($('#'+sec.id+'-yontem'), YONTEM.map(function(y){ return {m:y[1], dogru: y[0] === o.yontem, neden: o.yontemNeden[y[0]]}; }), function(x, gosterildi){ if (gosterildi) o.sonra(); else gec(o.sonra); }, 2);
+  secimKur($('#'+sec.id+'-yontem'), YONTEM.map(function(y){ return {m:y[1], dogru: y[0] === o.yontem, neden: o.yontemNeden[y[0]]}; }), function(){ o.sonra(); }, 2);
 }
 
 /* Hata kaydı: yer (2 seçenek, 1 hak) ve tür (3 seçenek, 2 hak) etiketleri sürüklenir */
@@ -1335,13 +1359,12 @@ function kayitKur(sec, g, o){
     if (cevap){ h.classList.add('cevaplandi'); kart.classList.add('cevap'); $('.yuva', h).appendChild(kart); $('.yuva', h).insertAdjacentHTML('beforeend', cevapEtiket()); kart.setAttribute('aria-label', kart.textContent + ' (doğru cevap)'); }
     $('[data-hak="'+h.getAttribute('data-grup')+'"]', k).hidden = true;
   }
-  function bitirKontrol(){
-    if ($$('.yuva-hedef.dolu', k).length < 2) return false;
+  /* Kayıt tamamlandıysa dönüt ilerletir (çarpı), değilse kendiliğinden kapanır */
+  function dönüt(metin, tur){
+    if ($$('.yuva-hedef.dolu', k).length < 2){ EBA.bildir(metin, tur); return; }
     $('.hak-satir', k).hidden = true;
     $$('.etiket-kart:not(.yerlesti)', k).forEach(function(x){ x.setAttribute('aria-disabled', 'true'); x.classList.add('elendi'); });
-    if (gosterildi) devamDugme($('.devam-satir', k), function(){ bittiKur(sec, g, o); });
-    else { EBA.bildir('Hata kaydı tamamlandı.', 'iyi'); gec(function(){ bittiKur(sec, g, o); }); }
-    return true;
+    bildirIlerle(metin + ' Hata kaydı tamamlandı.', tur, function(){ bittiKur(sec, g, o); });
   }
   EBA.surukleBirak({
     alan: k, kaynak: '.etiket-kart', hedef: '.yuva-hedef',
@@ -1356,13 +1379,13 @@ function kayitKur(sec, g, o){
         gosterildi = true;
         var dk = $('.etiket-kart[data-etiket="'+o[gk]+'"]', k);
         setTimeout(function(){
-          yerlestir(h, dk, true); bitirKontrol();
-          EBA.bildir('Doğru cevap: ' + o[gk] + '. ' + o.cevap[gk], 'bilgi', 6000);
+          yerlestir(h, dk, true);
+          dönüt('Doğru cevap: ' + o[gk] + '. ' + o.cevap[gk], 'bilgi');
         }, 0);
         return false;
       }
       yerlestir(h, kart, false);
-      if (!bitirKontrol() || gosterildi) EBA.bildir(gh === 'yer' ? 'Hatanın yeri doğru.' : 'Hatanın türü doğru.', 'iyi');
+      dönüt(gh === 'yer' ? 'Hatanın yeri doğru.' : 'Hatanın türü doğru.', 'iyi');
       return true;
     }
   });
@@ -1422,10 +1445,9 @@ function algoYaz(kap, satirlar, dugme){
     }
     li.classList.add('cevaplandi');
     li.querySelector('.durum').insertAdjacentHTML('beforebegin', cevapEtiket());
-    EBA.bildir(dogru ? 'Doğru cevap: Uyumlu. Bu adım algoritmayla aynı.' : 'Doğru cevap: Uyumsuz. Koşulun sağ tarafında 0 sayısı eksik.', 'bilgi', 6000);
     bekliyor = true; $('#g1-uyumlu').hidden = true; $('#g1-uyumsuz').hidden = true;
-    devamDugme($('#g1-satir'), function(d){
-      d.remove(); bekliyor = false;
+    bildirIlerle(dogru ? 'Doğru cevap: Uyumlu. Bu adım algoritmayla aynı.' : 'Doğru cevap: Uyumsuz. Koşulun sağ tarafında 0 sayısı eksik.', 'bilgi', function(){
+      bekliyor = false;
       if (i + 1 < A.length){ $('#g1-uyumlu').hidden = false; $('#g1-uyumsuz').hidden = false; $('#g1-uyumlu').focus(); }
       ilerle();
     });
@@ -1506,11 +1528,9 @@ function algoYaz(kap, satirlar, dugme){
     if (gosterildi){
       b.querySelector('.durum').insertAdjacentHTML('beforebegin', cevapEtiket());
       b.setAttribute('aria-label', b.getAttribute('aria-label') + ' (doğru cevap)');
-      EBA.bildir('Doğru cevap: 4. adım. Fiyat ile adet çarpılacağına toplanıyor.', 'bilgi', 6000);
-      devamDugme($('#g2-bul-satir'), function(){ asama(sec, 'kayit'); });
+      bildirIlerle('Doğru cevap: 4. adım. Fiyat ile adet çarpılacağına toplanıyor.', 'bilgi', function(){ asama(sec, 'kayit'); });
     } else {
-      EBA.bildir('Hata bu adımda. Diyagram da aynı adımı aktarmış.', 'iyi', 4000);
-      gec(function(){ asama(sec, 'kayit'); }, 1500);
+      bildirIlerle('Hata bu adımda. Diyagram da aynı adımı aktarmış.', 'iyi', function(){ asama(sec, 'kayit'); });
     }
   }
   $('#g2-algo').addEventListener('click', function(e){
@@ -1577,7 +1597,7 @@ function algoYaz(kap, satirlar, dugme){
   $('#g3-neden-btn').addEventListener('click', function(){ asama(sec, 'neden'); });
   var K = {
     yer:'Algoritma', tur:'Çalışma zamanı',
-    aciklama:'Gün sayısı 0 olan kartta sıfıra bölme yapılıyor. Bu durum düşünülmemiş.',
+    aciklama:'Gün sayısı 0 iken sıfıra bölme yapılıyor.',
     fark:'Dinamik analiz: Yeni kart (0 gün) ile program çöktü.',
     cevap:{ yer:'0 gün durumu algoritmada düşünülmemiş.', tur:'Program çalışırken 0 gün verisiyle çöküyor.' },
     neden:{ 'Akış diyagramı':'Diyagram algoritmayı aynen aktarmış. 0 gün durumu algoritmada düşünülmemiş.',
@@ -1589,11 +1609,11 @@ function algoYaz(kap, satirlar, dugme){
     {m:'Ortalama formülü ters yazılmış.', neden:'Formül doğru: Harcama / Gün. Ali için 30 TL çıktı.'},
     {m:'Gün sayısı 0 olabilir. Bu durum düşünülmemiş.', dogru:true, neden:'Bölmeden önce gün sayısı kontrol edilmiyor.'},
     {m:'Harcama tutarı yanlış okunmuş.', neden:'Harcama 0 TL olarak doğru okundu.'}
-  ], function(x, gosterildi){ if (gosterildi) asama(sec, 'kayit'); else gec(function(){ asama(sec, 'kayit'); }, 1300); }, 2);
+  ], function(){ asama(sec, 'kayit'); }, 2);
   yontemKur(sec, {
-    kim:'Rehber öğretmen', bildirim:'Bazı öğrencilerde rapor ekranı kapanıyor.', yontem:'dinamik',
+    kim:'Okul idaresi', bildirim:'Bazı velilerin açtığı harcama raporlarında program kapanıyor.', yontem:'dinamik',
     yontemNeden:{ dinamik:'Doğru seçim. Program gerçek kartlarla çalışırken izlenecek.',
-                  statik:'Diyagram kurallara uygun. Sorun yalnızca bazı öğrencilerde, çalışırken çıkıyor.',
+                  statik:'Diyagram kurallara uygun. Sorun yalnızca bazı raporlarda, program çalışırken çıkıyor.',
                   birim:'Hangi verinin sorun çıkardığı bilinmiyor. Programı çalışırken izleyiniz.' },
     sonra:function(){ asama(sec, 'test'); }
   });
@@ -1631,10 +1651,11 @@ function algoYaz(kap, satirlar, dugme){
     h.classList.add('dolu'); kart.setAttribute('aria-disabled', 'true'); kart.classList.add('yerlesti');
     if (cevap){ kart.classList.add('cevap'); $('.yuva', h).appendChild(kart); $('.k-meta', kart).insertAdjacentHTML('beforeend', cevapEtiket()); kart.setAttribute('aria-label', kart.getAttribute('aria-label') + ' (doğru cevap)'); }
     yerlesen++;
-    if (yerlesen < 4) return false;
-    if (gosterildi4) devamDugme($('#g4-devam'), listeKur);
-    else { EBA.bildir('Öncelik sırası doğru.', 'iyi'); gec(listeKur, 1100); }
-    return true;
+    return yerlesen === 4;
+  }
+  function dönüt4(metin, tur, bitti){
+    if (bitti) bildirIlerle(metin + ' Öncelik sırası tamamlandı.', tur, listeKur);
+    else EBA.bildir(metin, tur);
   }
   EBA.surukleBirak({
     alan: '#g4', kaynak: '#g4 .kayit-kart', hedef: '#g4 .sira-yuva',
@@ -1647,12 +1668,12 @@ function algoYaz(kap, satirlar, dugme){
         gosterildi4 = true;
         setTimeout(function(){
           var son = yerlestir4(kart, $('#g4 .sira-yuva[data-n="'+s+'"]'), true);
-          EBA.bildir('Doğru cevap: ' + s + '. sıra. ' + DOGRU[s], 'bilgi', 6000);
+          dönüt4('Doğru cevap: ' + s + '. sıra. ' + DOGRU[s], 'bilgi', son);
         }, 0);
         return false;
       }
       var son = yerlestir4(kart, h, false);
-      if (!son || gosterildi4) EBA.bildir(n + '. sıra doğru.', 'iyi');
+      dönüt4(n + '. sıra doğru.', 'iyi', son);
       return true;
     }
   });
@@ -1719,7 +1740,20 @@ function akisSigdir(){
   if (kTek && kTek + 0.15 >= kCok) ayarla('nowrap', kTek);
   else ayarla('normal', kCok || 0.7);
 }
-function hepsiniSigdir(){ akisSigdir(); $$('.ekran.acik .akis').forEach(donguCiz); dugmeSigdir(); }
+/* Kaydırma asla olmaz: diyagram küçültmesi yetmezse, açık ekranın yazı ölçeği (A+ ile büyütülmüşse)
+   sığana kadar geri alınır. Varsayılan boyutta düzen zaten sığar; 0,9 yalnızca son güvence. */
+function ekranTasiyor(e){ return e.scrollHeight > e.clientHeight + 1; }
+function yaziSigdir(){
+  var e = $('.ekran.acik'); if (!e) return;
+  e.style.removeProperty('--fs'); akisSigdir();
+  if (!ekranTasiyor(e)) return;
+  var fs = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs')) || 1;
+  for (var f = Math.round((fs - 0.05) * 100) / 100; f >= 0.9 - 1e-6; f = Math.round((f - 0.05) * 100) / 100){
+    e.style.setProperty('--fs', f); akisSigdir();
+    if (!ekranTasiyor(e)) return;
+  }
+}
+function hepsiniSigdir(){ yaziSigdir(); $$('.ekran.acik .akis').forEach(donguCiz); dugmeSigdir(); }
 function sigdirIste(){ if (!sigBekliyor){ sigBekliyor = true; requestAnimationFrame(hepsiniSigdir); } }
 window.addEventListener('resize', sigdirIste);
 new MutationObserver(function(kayitlar){
@@ -1748,10 +1782,10 @@ window.addEventListener('orientationchange', function(){ setTimeout(sahneSigdir,
 sahneSigdir();
 ileriGoster(0);
 /* Dönüt şeridi hiçbir zaman ünlemle başlamaz */
-(function(){ var eski = EBA.bildir; EBA.bildir = function(m, t, su){ eski(m, t, su); var ik = document.querySelector('#bildirim .ik'); if (ik) ik.innerHTML = t === 'kotu' ? IK.x : (t === 'iyi' ? IK.ok : 'i'); }; })();
+(function(){ var eski = EBA.bildir; EBA.bildir = function(m, t, su){ eski(m, t, 864e5); var ik = document.querySelector('#bildirim .ik'); if (ik) ik.innerHTML = t === 'kotu' ? IK.x : (t === 'iyi' ? IK.ok : 'i'); kapatDugme(); }; })();
 EBA.baslat({ tema: 'turuncu', kilitli: [1,2,3,4], ileriVurgu: true,
   kilitMesaji: 'Önce görevi tamamlayınız.',
-  degisince: function(n){ ileriGoster(n); EBA.ekran.durum(''); var bd=document.getElementById('bildirim'); if (bd) bd.className=''; if (n === SON) EBA.scorm.tamamla({}); } });
+  degisince: function(n){ ileriGoster(n); EBA.ekran.durum(''); var bd=document.getElementById('bildirim'); if (bd) bd.className=''; BEKLEYEN = null; if (n === SON) EBA.scorm.tamamla({}); } });
 ileriGoster(EBA.ekran.aktif || 0);
 EBA.hareketAcik = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 document.documentElement.setAttribute('data-hareket', EBA.hareketAcik ? 'acik' : 'kapali');
