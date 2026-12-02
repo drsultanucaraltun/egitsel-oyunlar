@@ -466,6 +466,13 @@ html[data-hareket="kapali"] *,html[data-hareket="kapali"] *::before,html[data-ha
 .kapak{gap:56px}
 .kapak img{width:280px}
 .kapak img.orta{width:380px}
+
+/* Hata kaydı hak göstergesi: tablo dışında, etiket kartlarının hemen üstünde */
+.hak-satir{display:flex;align-items:center;gap:28px;margin-bottom:-4px;font-size:calc(24px * var(--fs));color:var(--gri)}
+.hak-satir .hak-bas{color:var(--murekkep)}
+.hak-satir .haklar{font-size:calc(24px * var(--fs));gap:8px}
+.hak-satir .hak{width:18px;height:18px}
+.hak-satir[hidden]{display:none}
 </style>
 <style>
 /* Düğümlerdeki ✓ / ✗ işaretleri (SVG) */
@@ -1265,8 +1272,8 @@ function vurguCok(kap, ids){
 function gec(fn, ms){ setTimeout(fn, EBA.hareketAcik ? (ms || 900) : 0); }
 
 /* Seçenek düğmeleri: hak sınırlı. Hak bitince doğru cevap gösterilir, "Devam ediniz." ile sürer. */
-function hakHTML(kalan, toplam){
-  var s = '<span class="haklar" role="img" aria-label="Kalan hak: '+kalan+'">Kalan hak';
+function hakHTML(kalan, toplam, ad){
+  var s = '<span class="haklar" role="img" aria-label="'+(ad ? ad + ' için kalan hak: ' : 'Kalan hak: ')+kalan+'">'+(ad || 'Kalan hak');
   for (var i=0;i<toplam;i++) s += '<i class="hak'+(i >= kalan ? ' bitti' : '')+'" aria-hidden="true"></i>';
   return s + '</span>';
 }
@@ -1314,11 +1321,12 @@ function kayitKur(sec, g, o){
   var k = $('.asama[data-asama="kayit"]', sec), HAK = {yer:1, tur:2}, gosterildi = false;
   k.innerHTML = '<h3 class="panel-baslik">Etiketleri hata kaydına sürükleyiniz.</h3>' +
     '<div class="tablo-kap"><table class="tablo kayit-tablo" aria-label="Hata kaydı"><tbody>' +
-    '<tr><th scope="row">Hatanın yeri<span class="hak-kap" data-hak="yer">'+hakHTML(1,1)+'</span></th><td><div class="yuva-hedef" data-grup="yer" data-etiket="Hatanın yeri"><div class="yuva"></div></div></td></tr>' +
+    '<tr><th scope="row">Hatanın yeri</th><td><div class="yuva-hedef" data-grup="yer" data-etiket="Hatanın yeri"><div class="yuva"></div></div></td></tr>' +
     '<tr><th scope="row">Açıklama</th><td>'+o.aciklama+'</td></tr>' +
     '<tr><th scope="row">Nasıl fark edildi?</th><td class="fark">'+o.fark+'</td></tr>' +
-    '<tr><th scope="row">Türü<span class="hak-kap" data-hak="tur">'+hakHTML(2,2)+'</span></th><td><div class="yuva-hedef" data-grup="tur" data-etiket="Türü"><div class="yuva"></div></div></td></tr>' +
+    '<tr><th scope="row">Türü</th><td><div class="yuva-hedef" data-grup="tur" data-etiket="Türü"><div class="yuva"></div></div></td></tr>' +
     '</tbody></table></div>' +
+    '<div class="hak-satir" aria-live="polite"><span class="hak-bas">Kalan hak</span><span data-hak="yer">'+hakHTML(1,1,'Hatanın yeri')+'</span><span data-hak="tur">'+hakHTML(2,2,'Türü')+'</span></div>' +
     '<div class="havuz etiketler" aria-label="Etiketler">' + ETIKETLER.map(function(e){
       return '<button type="button" class="veri-kart kucuk-kart etiket-kart" data-grup="'+e[0]+'" data-etiket="'+e[1]+'">'+e[1]+'</button>'; }).join('') + '</div>' +
     '<div class="satir devam-satir"></div>';
@@ -1329,6 +1337,7 @@ function kayitKur(sec, g, o){
   }
   function bitirKontrol(){
     if ($$('.yuva-hedef.dolu', k).length < 2) return false;
+    $('.hak-satir', k).hidden = true;
     $$('.etiket-kart:not(.yerlesti)', k).forEach(function(x){ x.setAttribute('aria-disabled', 'true'); x.classList.add('elendi'); });
     if (gosterildi) devamDugme($('.devam-satir', k), function(){ bittiKur(sec, g, o); });
     else { EBA.bildir('Hata kaydı tamamlandı.', 'iyi'); gec(function(){ bittiKur(sec, g, o); }); }
@@ -1342,7 +1351,7 @@ function kayitKur(sec, g, o){
       if (gk !== gh){ EBA.bildir(gk === 'yer' ? 'Bu etiket hatanın yerini gösterir. Yeri satırına bırakınız.' : 'Bu etiket hatanın türünü gösterir. Türü satırına bırakınız.', 'kotu'); return false; }
       if (v !== o[gk]){
         HAK[gk]--; kart.setAttribute('aria-disabled', 'true'); kart.classList.add('elendi');
-        $('[data-hak="'+gk+'"]', k).innerHTML = hakHTML(HAK[gk], gk === 'yer' ? 1 : 2);
+        $('[data-hak="'+gk+'"]', k).innerHTML = hakHTML(HAK[gk], gk === 'yer' ? 1 : 2, gk === 'yer' ? 'Hatanın yeri' : 'Türü');
         if (HAK[gk] > 0){ EBA.bildir(o.neden[v], 'kotu'); return false; }
         gosterildi = true;
         var dk = $('.etiket-kart[data-etiket="'+o[gk]+'"]', k);
