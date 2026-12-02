@@ -1437,16 +1437,16 @@ function algoYaz(kap, satirlar, dugme){
   function cevap(uyumlu){
     if (i >= A.length || bekliyor) return;
     var dogru = A[i][2] === 1, li = lis[i];
-    isaretle(li, dogru); EBA.ses.cal('tik');
     if (!dogru) durumYaz(akis, 'kar', 'hata');
     if (uyumlu === dogru){
+      isaretle(li, dogru); EBA.ses.cal('tik');
       if (!dogru) EBA.bildir('Hata yakalandı. Koşulun sağ tarafında 0 sayısı eksik. Karşılaştırmayı sürdürünüz.', 'iyi', 4000);
       ilerle(); return;
     }
-    li.classList.add('cevaplandi');
-    li.querySelector('.durum').insertAdjacentHTML('beforebegin', cevapEtiket());
+    /* Yanlış seçim (1 hak): satıra işaret konmaz, yalnızca dönüt neyin doğru olduğunu söyler. */
+    li.classList.remove('simdi');
     bekliyor = true; $('#g1-uyumlu').hidden = true; $('#g1-uyumsuz').hidden = true;
-    bildirIlerle(dogru ? 'Doğru cevap: Uyumlu. Bu adım algoritmayla aynı.' : 'Doğru cevap: Uyumsuz. Koşulun sağ tarafında 0 sayısı eksik.', 'bilgi', function(){
+    bildirIlerle(dogru ? 'Yanlış seçim yaptınız. Bu adım akış diyagramı ile uyumlu.' : 'Yanlış seçim yaptınız. Bu adım akış diyagramı ile uyumsuz. Koşulun sağ tarafında 0 sayısı eksik.', 'kotu', function(){
       bekliyor = false;
       if (i + 1 < A.length){ $('#g1-uyumlu').hidden = false; $('#g1-uyumsuz').hidden = false; $('#g1-uyumlu').focus(); }
       ilerle();
@@ -1782,7 +1782,7 @@ window.addEventListener('orientationchange', function(){ setTimeout(sahneSigdir,
 sahneSigdir();
 ileriGoster(0);
 /* Dönüt şeridi hiçbir zaman ünlemle başlamaz */
-(function(){ var eski = EBA.bildir; EBA.bildir = function(m, t, su){ eski(m, t, 864e5); var ik = document.querySelector('#bildirim .ik'); if (ik) ik.innerHTML = t === 'kotu' ? IK.x : (t === 'iyi' ? IK.ok : 'i'); kapatDugme(); }; })();
+(function(){ var eski = EBA.bildir; EBA.bildir = function(m, t, su){ eski(m, t, 864e5); var ik = document.querySelector('#bildirim .ik'); if (ik){ if (t === 'kotu' || t === 'iyi') ik.innerHTML = t === 'kotu' ? IK.x : IK.ok; else ik.remove(); } kapatDugme(); }; })();
 EBA.baslat({ tema: 'turuncu', kilitli: [1,2,3,4], ileriVurgu: true,
   kilitMesaji: 'Önce görevi tamamlayınız.',
   degisince: function(n){ ileriGoster(n); EBA.ekran.durum(''); var bd=document.getElementById('bildirim'); if (bd) bd.className=''; BEKLEYEN = null; if (n === SON) EBA.scorm.tamamla({}); } });
