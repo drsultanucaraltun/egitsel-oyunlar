@@ -1789,6 +1789,8 @@ EBA.baslat({ tema: 'turuncu', kilitli: [1,2,3,4], ileriVurgu: true,
   kilitMesaji: 'Önce görevi tamamlayınız.',
   degisince: function(n){ ileriGoster(n); EBA.ekran.durum(''); var bd=document.getElementById('bildirim'); if (bd) bd.className=''; BEKLEYEN = null; if (n === SON) EBA.scorm.tamamla({}); } });
 ileriGoster(EBA.ekran.aktif || 0);
+/* EBA: içeriği açmak yeterli, öğrenci sahneyi bitirmese de "tamamlandı" gönderilir (kullanıcı kuralı, 03.12.2026) */
+EBA.scorm.tamamla({});
 EBA.hareketAcik = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 document.documentElement.setAttribute('data-hareket', EBA.hareketAcik ? 'acik' : 'kapali');
 })();
