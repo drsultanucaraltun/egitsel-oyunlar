@@ -534,7 +534,8 @@ html[data-hareket="kapali"] *,html[data-hareket="kapali"] *::before,html[data-ha
 /* Görev 3: kontrol sayacı */
 .sayac-kutu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .sayac-kutu > div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border:2px solid var(--dogru);background:var(--dogru-acik);border-radius:12px;padding:4px 16px}
-.sayac-kutu strong{font-size:calc(34px * var(--fs));font-weight:400;color:var(--dogru);line-height:1.2;font-variant-numeric:tabular-nums}
+.sayac-kutu strong,.sayac-kutu .kucuk{font-size:calc(28px * var(--fs));font-weight:400;line-height:1.5}
+.sayac-kutu strong{color:var(--dogru)}
 .sayac-kutu .kucuk{color:var(--murekkep)}
 .sayac-kutu .yapilan{border-color:var(--kart-cizgi);background:var(--gri-acik)}
 .sayac-kutu .yapilan strong{color:var(--murekkep)}
