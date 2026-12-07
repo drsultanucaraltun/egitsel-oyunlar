@@ -1607,6 +1607,7 @@ function gorevKur(sec, g, akis, o){
         '<p class="kucuk">Simülatörde '+g+' / 4 program düzeltildi.</p></div>';
       asama(sec, 'bitti');
       tamamlandi(g);
+      var ib = $('#btn-ileri'); if (ib) ib.classList.add('hazir');
     });
   });
 }
@@ -1971,7 +1972,7 @@ sahneSigdir();
 ileriGoster(0);
 /* Dönüt şeridi hiçbir zaman ünlemle başlamaz */
 (function(){ var eski = EBA.bildir; EBA.bildir = function(m, t, su){ eski(m, t, 864e5); var ik = document.querySelector('#bildirim .ik'); if (ik){ if (t === 'kotu' || t === 'iyi') ik.innerHTML = t === 'kotu' ? IK.x : IK.ok; else ik.remove(); } kapatDugme(); }; })();
-EBA.baslat({ tema: 'turuncu', kilitli: [1,2,3,4], ileriVurgu: true,
+EBA.baslat({ tema: 'turuncu', kilitli: [], ileriVurgu: false,
   kilitMesaji: 'Önce görevi tamamlayınız.',
   degisince: function(n){ ileriGoster(n); EBA.ekran.durum(''); var bd=document.getElementById('bildirim'); if (bd) bd.className=''; BEKLEYEN = null; if (n === SON) EBA.scorm.tamamla({}); } });
 ileriGoster(EBA.ekran.aktif || 0);
