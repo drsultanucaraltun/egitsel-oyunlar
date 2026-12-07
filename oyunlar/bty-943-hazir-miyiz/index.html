@@ -142,11 +142,30 @@ var SAHNELER = [], onceki = 0;
 var TOPLAM = onceki;
 // Seslendirme: [dosya, grup, başlama anı, altyazı]. Süre ses dosyasından okunur.
 var SES = (V.ses || []).map(function(s){ return {dosya:s[0], grup:s[1], bas:s[2], metin:s[3] || '', sure:null}; });
-var SURE = {};
+var SURE = {}, BELLEK = {};
 function sureOf(dosya){ return SURE[dosya]; }
+// Sesler açılışta belleğe indirilir (BELLEK: dosya → blob adresi). Yavaş ağda ses geç gelince
+// videoya yetişmek için ileri atlıyor, cümlenin ilk hecesi ya da kelimesi duyulmuyordu.
+function sesYolu(dosya){ return BELLEK[dosya] || (SES_KLASORU + dosya); }
+function sureOku(dosya, yol){ var a = new Audio(); a.preload = 'metadata';
+  a.addEventListener('loadedmetadata', function(){ SURE[dosya] = a.duration; listeTemizle(); }); a.src = yol; }
+var SES_TURU = {m4a:'audio/mp4', mp3:'audio/mpeg', wav:'audio/wav', ogg:'audio/ogg'}, SES_SIRA = [];
 SES.concat((V.etkilesimler || []).filter(function(e){ return e.yanlisGeriBildirim && e.yanlisGeriBildirim.ses; }).map(function(e){ return {dosya:e.yanlisGeriBildirim.ses}; }))
-  .forEach(function(s){ if (SURE[s.dosya] !== undefined) return; SURE[s.dosya] = null; var a = new Audio(); a.preload = 'metadata';
-    a.addEventListener('loadedmetadata', function(){ SURE[s.dosya] = a.duration; listeTemizle(); }); a.src = SES_KLASORU + s.dosya; });
+  .sort(function(a, b){ return (a.bas == null ? 1e9 : a.bas) - (b.bas == null ? 1e9 : b.bas); })   // geri bildirim sesleri en sona
+  .forEach(function(s){ if (SURE[s.dosya] !== undefined) return; SURE[s.dosya] = null; SES_SIRA.push(s.dosya); });
+// Film sırasıyla, aynı anda en çok 3 dosya: video da bağlantı bulabilsin.
+function sesIndir(){
+  var d = SES_SIRA.shift(); if (!d) return;
+  var yol = SES_KLASORU + d;
+  if (!window.fetch || !window.URL || !URL.createObjectURL || location.protocol === 'file:'){ sureOku(d, yol); sesIndir(); return; }
+  fetch(yol).then(function(r){ if (!r.ok) throw new Error(r.status); return r.blob(); })
+    .then(function(b){ var tur = SES_TURU[(d.split('.').pop() || '').toLowerCase()];
+      if (!b.type && tur) b = new Blob([b], {type:tur});
+      BELLEK[d] = URL.createObjectURL(b); sureOku(d, BELLEK[d]); })
+    .catch(function(){ sureOku(d, yol); })
+    .then(sesIndir);
+}
+for (var si = 0; si < 3; si++) sesIndir();
 var LISTE = {};
 function listeTemizle(){ LISTE = {}; }
 // Bir gruptaki cümleler; altyazı sesin bitiminden 1,5 sn sonrasına ya da gruptaki sonraki cümleye kadar görünür
@@ -349,20 +368,44 @@ function altyaziGuncelle(t){
 // ================= SESLENDİRME =================
 var ses = new Audio(), ozel = new Audio(), sesAd = null;
 ses.preload = 'auto'; ozel.preload = 'auto';
-function sesKes(){ try { ses.pause(); } catch(x){} sesAd = null; }
+// Cümlenin sesi çalınmaya hazır değilse video bekletilir, ses hazır olunca ikisi birlikte sürer.
+// Ses dosyalarının başında ~0,1 sn sessizlik var; 0,08 sn'ye kadar beklemeden sürmek söz kaybettirmez.
+var sesBekliyor = false, sesBekleSure = null, sesVazgec = null;
+function sesBeklemeBitir(surdur){
+  if (!sesBekliyor) return;
+  sesBekliyor = false; clearTimeout(sesBekleSure);
+  ses.removeEventListener('canplay', sesHazirOldu); ses.removeEventListener('error', sesGelmedi);
+  if (surdur){ var p = video.play(); if (p && p.catch) p.catch(function(){}); }
+  oynatDurumu();
+}
+function sesHazirOldu(){ sesBeklemeBitir(true); }
+function sesGelmedi(){ sesVazgec = sesAd; sesBeklemeBitir(true); }   // ses yüklenemezse video sessiz sürer
+function sesBeklet(c){
+  if (sesBekliyor) return;
+  sesBekliyor = true; video.pause();
+  // Video, sesin duracağı yere döner: ses hazır olunca ikisi aynı noktadan birlikte başlar
+  if (c && video.currentTime - c.bas < 0.6){ var g = c.bas + (ses.currentTime || 0); video.currentTime = g; sonT = g; }
+  ses.addEventListener('canplay', sesHazirOldu); ses.addEventListener('error', sesGelmedi);
+  sesBekleSure = setTimeout(sesGelmedi, 6000);
+}
+function sesKes(){ sesBeklemeBitir(true); try { ses.pause(); } catch(x){} sesAd = null; }
 function ozelKes(){ try { ozel.pause(); } catch(x){} }
 function sesSenkron(t){
+  if (sesBekliyor) return;
   if (video.paused){ if (!bekleyen && !ileriBekliyor && !ses.paused) ses.pause(); return; }
   var c = etkinCumle(t);
   if (!c || t >= c.bas + c.sure - 0.02){ if (!ses.paused) ses.pause(); return; }
   var ofs = t - c.bas;
-  if (sesAd !== c.dosya){ sesAd = c.dosya; ses.src = SES_KLASORU + c.dosya; try { ses.currentTime = ofs; } catch(x){} }
+  // Cümle başında ses en baştan başlar (0,5 sn'ye kadarki gecikme baştaki söz atlanarak kapatılmaz)
+  if (sesAd !== c.dosya){ sesAd = c.dosya; ses.src = sesYolu(c.dosya); try { ses.currentTime = ofs < 0.5 ? 0 : ofs; } catch(x){} }
   else if (ses.readyState >= 1 && !ses.seeking && Math.abs(ses.currentTime - ofs) > 0.35) ses.currentTime = ofs;
-  if (ses.paused){ ses.muted = sessiz; var p = ses.play(); if (p && p.catch) p.catch(function(){}); }
+  if (ses.readyState < 3 && sesVazgec !== sesAd){ if (ofs >= 0.08) sesBeklet(c); return; }
+  if (video.readyState < 3 && !video.ended){ if (!ses.paused) ses.pause(); return; }   // video takıldıysa ses de beklesin
+  if (ses.paused && !ses.ended){ ses.muted = sessiz; var p = ses.play(); if (p && p.catch) p.catch(function(){}); }   // biten cümle baştan çalmasın
 }
 function ozelCal(dosya){
   sesKes(); ozelKes();
-  ozel.src = SES_KLASORU + dosya; ozel.muted = sessiz;
+  ozel.src = sesYolu(dosya); ozel.muted = sessiz;
   var p = ozel.play(); if (p && p.catch) p.catch(function(){});
 }
 
@@ -425,7 +468,7 @@ function oynat(){
   var p = video.play(); if (p && p.catch) p.catch(function(){});
 }
 function oynatDurumu(){
-  var oyn = !video.paused;
+  var oyn = !video.paused || sesBekliyor;   // ses beklenirken de oynuyor sayılır
   $('oynatSekil').setAttribute('d', oyn ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4l13 8-13 8z');
   $('oynat').setAttribute('aria-label', oyn ? 'Duraklatınız.' : 'Oynatınız.');
 }
@@ -440,7 +483,7 @@ video.addEventListener('ended', function(){
 });
 function baslat(){ basladi = true; $('perde').style.display = 'none'; oynat(); }
 $('baslat').addEventListener('click', baslat);
-$('oynat').addEventListener('click', function(){ if (!basladi){ baslat(); return; } if (ileriBekliyor){ oynat(); return; } if (video.paused) oynat(); else video.pause(); });
+$('oynat').addEventListener('click', function(){ if (!basladi){ baslat(); return; } if (ileriBekliyor){ oynat(); return; } if (sesBekliyor){ sesBeklemeBitir(false); return; } if (video.paused) oynat(); else video.pause(); });
 $('ileri').addEventListener('click', function(){ if (ileriBekliyor){ sesKes(); oynat(); } });
 sahne.addEventListener('click', function(ev){
   if (!basladi || ev.target.closest('button,textarea')) return;
@@ -511,7 +554,7 @@ function boyutla(){
 }
 window.addEventListener('resize', boyutla);
 boyutla(); isaretleriCiz();
-window.__OYNATICI = {video:video, durum:D, git:git, bekleyen:function(){ return bekleyen; }, ileriBekliyor:function(){ return ileriBekliyor; }, ses:function(){ return {ad:sesAd, t:ses.currentTime, durdu:ses.paused}; }, sureler:SURE, hiz:function(r){ if (r) hizSec(r); return hiz; }};
+window.__OYNATICI = {video:video, durum:D, git:git, bekleyen:function(){ return bekleyen; }, ileriBekliyor:function(){ return ileriBekliyor; }, ses:function(){ return {ad:sesAd, t:ses.currentTime, durdu:ses.paused}; }, sureler:SURE, bellek:BELLEK, sesBekliyor:function(){ return sesBekliyor; }, hiz:function(r){ if (r) hizSec(r); return hiz; }};
 requestAnimationFrame(dongu);
 })();
 </script>
