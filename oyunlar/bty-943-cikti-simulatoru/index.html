@@ -1769,9 +1769,9 @@ function etkiNeden(dogru, dogruMetin, digerleri){
 (function(){
   var sec = $('#g3'), akis = $('#g3-akis'), cikti = $('#g3-cikti'), tb = $('#g3-tablo');
   var D = { mesgul:false, enBuyuk:0 };
-  var HATALI = 'Sıra &lt;= N ?';
-  function diyagram(k){ return [BAS, {id:'gir', tur:'giris', m:'Barkod'}, {id:'s1', tur:'islem', m:'Sıra = 1'}, {id:'kar', tur:'karar', m:k},
-    {dal:[{e:'Evet', d:[{id:'kon', tur:'islem', m:'Kaydı kontrol et'}, {id:'art', tur:'islem', m:'Sıra = Sıra + 1'}, {donus:true}]},
+  var HATALI = 'Sayaç &lt;= N ?';
+  function diyagram(k){ return [BAS, {id:'gir', tur:'giris', m:'Barkod'}, {id:'s1', tur:'islem', m:'Sayaç = 1'}, {id:'kar', tur:'karar', m:k},
+    {dal:[{e:'Evet', d:[{id:'kon', tur:'islem', m:'Kaydı kontrol et'}, {id:'art', tur:'islem', m:'Sayaç = Sayaç + 1'}, {donus:true}]},
           {e:'Hayır', d:[{id:'cik', tur:'cikis', m:'Raf'}, BIT]}]}]; }
   akisKur(akis, diyagram(HATALI));
   var LISTE = [10, 1000, 100000], SURE = {10:900, 1000:2200, 100000:4200};
@@ -1816,12 +1816,12 @@ function etkiNeden(dogru, dogruMetin, digerleri){
       'Yanlış sonuç': 'Çıktı doğru: Raf B-12. Sorun, çıktının değerinde değil.',
       'Beklenmedik davranış': 'Program çökmüyor ve sonunda duruyor.',
       'Güvenlik açığı': 'Yetkisiz erişim ya da açığa çıkan veri yok.' }),
-    bulNeden: { gir:'Girdi doğru alınıyor. Döngüyü inceleyiniz.', s1:'Arama 1. kayıttan başlamalı. Bu adım doğru.', kon:'Sıradaki kayıt kontrol edilmeli. Bu adım doğru.',
-                art:'Bir sonraki kayda geçilmeli. Bu adım doğru.', cik:'Bu şekil yalnızca bulunan rafı gösteriyor.' },
+    bulNeden: { gir:'Girdi doğru alınıyor. Döngüyü inceleyiniz.', s1:'Sayaç 1\'den başlamalı. Arama 1. kayıttan başlar. Bu adım doğru.', kon:'Sıradaki kayıt kontrol edilmeli. Bu adım doğru.',
+                art:'Sayaç 1 artınca bir sonraki kayda geçilir. Bu adım doğru.', cik:'Bu şekil yalnızca bulunan rafı gösteriyor.' },
     duzeltmeler: [
-      {m:'Bulunmadı ve Sıra &lt;= N ?', duz:'Bulunmadı ve Sıra <= N ?', dogru:true, neden:'Doğru seçim. Kitap bulununca döngü biter, gereksiz kontrol yapılmaz.'},
-      {m:'Sıra &lt;= 3 ?', neden:'Yalnızca ilk 3 kayda bakılır. Sonraki kayıtlardaki kitaplar bulunamaz.'},
-      {m:'Sıra &lt; N ?', neden:'Yalnızca son kayıt atlanır. Gereksiz kontroller sürer.'}
+      {m:'Bulunmadı ve Sayaç &lt;= N ?', duz:'Bulunmadı ve Sayaç <= N ?', dogru:true, neden:'Doğru seçim. Kitap bulununca döngü biter, gereksiz kontrol yapılmaz.'},
+      {m:'Sayaç &lt;= 3 ?', neden:'Yalnızca ilk 3 kayda bakılır. Sonraki kayıtlardaki kitaplar bulunamaz.'},
+      {m:'Sayaç &lt; N ?', neden:'Yalnızca son kayıt atlanır. Gereksiz kontroller sürer.'}
     ],
     yenidenBaslik: ['Kayıt', 'Çıktı', 'Gereken', 'Yapılan'],
     yeniden: async function(t){
