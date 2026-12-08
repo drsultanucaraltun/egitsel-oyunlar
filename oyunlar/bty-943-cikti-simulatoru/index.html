@@ -554,6 +554,13 @@ html[data-hareket="kapali"] *,html[data-hareket="kapali"] *::before,html[data-ha
 #g4 .gorev-izgara{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
 /* Uzun koşul metni eşkenar dörtgenin kenarlarına değmesin */
 .d.karar .ic{padding:calc(22px * var(--k)) calc(86px * var(--k))}
+
+/* Dönüt şeridi: çarpı yerine yazılı düğme (Problem Çözme Süreci 7. sayfadaki "Devam et" düğmesi gibi: mavi dolgu, beyaz yazı, köşeleri yuvarlak dikdörtgen) */
+#bildirim .kapat.devam{width:auto;height:auto;min-height:56px;padding:6px 28px;border-radius:10px;border:2px solid #fff;background:#2F6CAD;color:#fff;
+  font:inherit;font-size:calc(26px * var(--fs) * var(--bk,1));line-height:1.2;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.22)}
+#bildirim .kapat.devam:hover{background:#255A93}
+#bildirim .kapat.devam:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.22)}
+#bildirim{font-size:calc(28px * var(--fs) * var(--bk,1))}
 </style>
 </head>
 <body>
@@ -1489,6 +1496,18 @@ ileriGoster = function(n){
   ileriGosterIlk(n);
   var g = document.getElementById('btn-geri');
   if (g){ g.style.visibility = n === 0 ? 'hidden' : ''; g.setAttribute('aria-hidden', n === 0 ? 'true' : 'false'); }
+};
+/* Dönütten sonra çarpı yerine yazılı düğme (kullanıcı isteği, 08.12.2026; örnek: Problem Çözme Süreci 7. sayfadaki "Devam et").
+   İlerleten dönütte "Devam ediniz." sonraki adıma geçirir, diğerlerinde "Kapatınız." yalnızca dönütü kapatır. */
+kapatDugme = function(){
+  var b = $('#bildirim'); if (!b || !b.classList.contains('goster') || $('.kapat', b)) return;
+  b.insertAdjacentHTML('beforeend', '<button type="button" class="kapat devam">' + (BEKLEYEN ? 'Devam ediniz.' : 'Kapatınız.') + '</button>');
+  var k = $('.kapat', b);
+  /* Büyütülmüş yazıda dönüt sahnenin altına taşmasın: en çok iki satır yüksekliğine sığana kadar küçülür */
+  var bk = 1; b.style.setProperty('--bk', 1);
+  while (b.offsetHeight > 140 && bk > .6){ bk -= .05; b.style.setProperty('--bk', bk.toFixed(2)); }
+  if (BEKLEYEN) setTimeout(function(){ k.focus(); }, 50);
+  k.addEventListener('click', function(){ var f = BEKLEYEN; BEKLEYEN = null; b.className = ''; b.innerHTML = ''; if (f) f(); });
 };
 var ETKILER = ['Yanlış sonuç', 'Beklenmedik davranış', 'Performans sorunu', 'Güvenlik açığı'];
 var BAS = {id:'bas', tur:'bas', m:'Başla'}, BIT = {id:'bit', tur:'bit', m:'Bitir'};
