@@ -561,6 +561,25 @@ html[data-hareket="kapali"] *,html[data-hareket="kapali"] *::before,html[data-ha
 #bildirim .kapat.devam:hover{background:#255A93}
 #bildirim .kapat.devam:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.22)}
 #bildirim{font-size:calc(28px * var(--fs) * var(--bk,1))}
+
+/* Kitap Arama: iç içe iki kararlı akış diyagramı SVG olarak çizilir (08.12.2026) */
+#g3 .gorev-izgara{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.sakis{width:calc(860px * var(--k,1));max-width:none;height:auto;display:block;flex:0 0 auto}
+.sakis text{font-size:26px;fill:var(--murekkep);text-anchor:middle}
+.sakis .n{fill:#EEF1F5;stroke:var(--murekkep);stroke-width:2.5}
+.sakis .uc{fill:var(--murekkep)} .sakis .tu{fill:#fff}
+.sakis .c{fill:none;stroke:var(--murekkep);stroke-width:2.5}
+.sakis .iz{fill:none;stroke:transparent;stroke-width:34;pointer-events:none}
+.sakis .ev{fill:var(--dogru);font-size:22px;text-anchor:start} .sakis .ha{fill:var(--yanlis);font-size:22px;text-anchor:start}
+.sakis .sd.aktif .n{fill:var(--sekil-aktif);stroke:var(--mavi);stroke-width:4.5}
+.sakis .c.hat{stroke:#B5452F;stroke-width:6} .sakis .c.duz{stroke:#2E7D4F;stroke-width:6}
+.sakis.tik [data-tik]{cursor:pointer;outline:none}
+.sakis.tik [data-tik] .n{stroke:var(--ana);stroke-width:4}
+.sakis.tik [data-tik]:hover .n,.sakis.tik [data-tik]:focus-visible .n{fill:#DCE6FB}
+.sakis.tik .sok .c{stroke:var(--ana);stroke-width:5}
+.sakis.tik .sok .iz{pointer-events:stroke}
+.sakis.tik .sok:hover .c,.sakis.tik .sok:focus-visible .c{stroke-width:9}
+.sakis.tik [data-tik][aria-disabled="true"]{opacity:.4;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -1575,6 +1594,10 @@ function kurKur(sec, akis, o, sonra){
 /* Görev iskeleti: test → etki → hatalı şekli bul → düzelt → yeniden test → rapor */
 function gorevKur(sec, g, akis, o){
   var bulHak = 2, bulAcik = false;
+  function ciz(tikla, durum){
+    if (o.ciz){ o.ciz(tikla, durum); return; }
+    akisKur(akis, o.diyagram, tikla); if (durum === 'isaretli') durumYaz(akis, o.hataId, 'hata');
+  }
   function karsiHTML(){ var kr = o.karsi(); return '<div class="karsi ust"><div class="k2"><b>Beklenen çıktı</b>'+kr[0]+'</div><div class="k1"><b>Program çıktısı</b>'+kr[1]+'</div></div>'; }
 
   /* Etki: 4 seçenek, 2 hak */
@@ -1587,30 +1610,36 @@ function gorevKur(sec, g, akis, o){
   function bulBasla(){
     var k = asamaEl(sec, 'bul');
     k.innerHTML = karsiHTML() + '<div class="ozet"><div><b>Hatanın etkisi</b>'+o.etki+'</div><div><b>Hatanın yeri</b>Akış diyagramı</div></div>' +
-      '<h3 class="panel-baslik">Akış diyagramındaki hatalı şekle dokununuz.</h3><div class="hak-kap bul-hak" aria-live="polite">'+hakHTML(2, 2)+'</div>';
-    akisKur(akis, o.diyagram, true); akis.classList.add('tiklanir'); bulAcik = true;
+      '<h3 class="panel-baslik">'+(o.bulBaslik || 'Akış diyagramındaki hatalı şekle dokununuz.')+'</h3><div class="hak-kap bul-hak" aria-live="polite">'+hakHTML(2, 2)+'</div>';
+    ciz(true, 'hatali'); akis.classList.add('tiklanir'); bulAcik = true;
     asama(sec, 'bul');
   }
   function bulBitir(buldu){
     bulAcik = false; akis.classList.remove('tiklanir');
-    akisKur(akis, o.diyagram); durumYaz(akis, o.hataId, 'hata');
+    ciz(false, 'isaretli');
     var h = $('.bul-hak', sec); if (h) h.hidden = true;
-    bildirIlerle(buldu ? 'Hata burada. ' + o.hataNeden : 'Hatalı şekil: ' + cumle(o.hataMetin) + ' ' + o.hataNeden, buldu ? 'iyi' : 'bilgi', function(){ asama(sec, 'duzelt'); });
+    bildirIlerle(buldu ? 'Hata burada. ' + o.hataNeden : (o.hataOnek || 'Hatalı şekil: ') + cumle(o.hataMetin) + ' ' + o.hataNeden, buldu ? 'iyi' : 'bilgi', function(){ asama(sec, 'duzelt'); });
   }
-  akis.addEventListener('click', function(e){
-    var b = e.target.closest('button.d'); if (!b || !bulAcik || b.disabled) return;
+  function sekilSec(b){
+    if (!b || !bulAcik || b.disabled || b.getAttribute('aria-disabled') === 'true') return;
     var id = b.getAttribute('data-id');
     if (id === o.hataId){ bulBitir(true); return; }
-    b.disabled = true; bulHak--;
+    if (b.tagName === 'BUTTON') b.disabled = true; else b.setAttribute('aria-disabled', 'true');
+    bulHak--;
     $('.bul-hak', sec).innerHTML = hakHTML(bulHak, 2);
     if (bulHak > 0) EBA.bildir(o.bulNeden[id], 'kotu'); else bulBitir(false);
+  }
+  akis.addEventListener('click', function(e){ sekilSec(e.target.closest('button.d, [data-tik]')); });
+  akis.addEventListener('keydown', function(e){
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var b = e.target.closest('[data-tik]'); if (b){ e.preventDefault(); sekilSec(b); }
   });
 
   /* Düzelt: 3 seçenek, 2 hak */
   var dk = asamaEl(sec, 'duzelt');
-  dk.innerHTML = '<h3 class="panel-baslik">Hatalı şekil için doğru düzeltmeyi seçiniz.</h3><div class="secenekler dikey"></div>';
+  dk.innerHTML = '<h3 class="panel-baslik">'+(o.duzeltBaslik || 'Hatalı şekil için doğru düzeltmeyi seçiniz.')+'</h3><div class="secenekler dikey"></div>';
   secimKur($('.secenekler', dk), o.duzeltmeler, function(x){
-    metinYaz(akis, o.hataId, x.duz || x.m); durumYaz(akis, o.hataId, 'duzeldi');
+    if (o.ciz) o.ciz(false, 'duzeltilmis'); else { metinYaz(akis, o.hataId, x.duz || x.m); durumYaz(akis, o.hataId, 'duzeldi'); }
     asama(sec, 'yeniden');
     var yb = $('.asama[data-asama="yeniden"] .btn', sec); if (yb) yb.focus();
   }, 2);
@@ -1629,7 +1658,7 @@ function gorevKur(sec, g, akis, o){
     bildirIlerle('Tüm çıktılar beklenen çıktıyla aynı. Hata giderildi.', 'iyi', function(){
       var b = asamaEl(sec, 'bitti'), dz = o.duzeltmeler.filter(function(x){ return x.dogru; })[0];
       b.innerHTML = '<div class="bitti-kart"><img src="'+img('onay')+'" alt="Onay işareti"><h3 tabindex="-1">Test raporu tamamlandı.</h3>' +
-        '<div class="ozet"><div><b>Hatanın etkisi</b>'+o.etki+'</div><div><b>Düzeltme</b>'+dz.m+'</div></div>' +
+        '<div class="ozet"><div><b>Hatanın etkisi</b>'+o.etki+'</div><div><b>Düzeltme</b>'+(o.duzeltmeOzet || dz.m)+'</div></div>' +
         '<p class="kucuk">Simülatörde '+g+' / 4 program düzeltildi.</p></div>';
       asama(sec, 'bitti');
       tamamlandi(g);
@@ -1785,14 +1814,60 @@ function etkiNeden(dogru, dogruMetin, digerleri){
 })();
 
 /* ==================== GÖREV 3: KİTAP ARAMA (performans sorunu) ==================== */
+/* 08.12.2026: Denetim eleştirisine göre yeniden kuruldu. Her kararda tek karşılaştırma, N ayrı girdi,
+   Raf “Bulunamadı” ile başlar, eşleşince Raf = Kaydın rafı. Hata bir okta: kitap bulunduktan sonra ok döngüye döner.
+   İç içe iki karar şablonun diyagram çizicisine sığmadığı için bu diyagram SVG olarak çizilir. */
 (function(){
   var sec = $('#g3'), akis = $('#g3-akis'), cikti = $('#g3-cikti'), tb = $('#g3-tablo');
   var D = { mesgul:false, enBuyuk:0 };
-  var HATALI = 'Sayaç &lt;= N ?';
-  function diyagram(k){ return [BAS, {id:'gir', tur:'giris', m:'Barkod'}, {id:'s1', tur:'islem', m:'Sayaç = 1'}, {id:'kar', tur:'karar', m:k},
-    {dal:[{e:'Evet', d:[{id:'kon', tur:'islem', m:'Kaydı kontrol et'}, {id:'art', tur:'islem', m:'Sayaç = Sayaç + 1'}, {donus:true}]},
-          {e:'Hayır', d:[{id:'cik', tur:'cikis', m:'Raf'}, BIT]}]}]; }
-  akisKur(akis, diyagram(HATALI));
+  var RENK = {n:'#1C2B45', a:'#3F51B5', k:'#B5452F', y:'#2E7D4F'};
+  function svgCiz(tikla, durum){
+    function mk(r){ return 'marker-end="url(#g3ok-'+r+')"'; }
+    function dug(id, ad, ic){ return '<g class="sd" data-id="'+id+'"'+(tikla ? ' data-tik tabindex="0" role="button" aria-label="'+ad+'"' : '')+'>'+ic+'</g>'; }
+    function ok(id, ad, p, r, sinif){
+      var cz = '<polyline class="c'+(sinif ? ' '+sinif : '')+'" points="'+p+'" '+mk(r)+'/>';
+      if (!id) return cz;
+      return '<g class="sd sok" data-id="'+id+'"'+(tikla ? ' data-tik tabindex="0" role="button" aria-label="'+ad+'"' : '')+'>'+cz+'<polyline class="iz" points="'+p+'"/></g>';
+    }
+    var ar = tikla ? 'a' : 'n';
+    var s = '<svg class="sakis'+(tikla ? ' tik' : '')+'" viewBox="0 0 924 544" role="group" aria-label="Kitap arama akış diyagramı"><defs>' +
+      ['n','a','k','y'].map(function(r){ return '<marker id="g3ok-'+r+'" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="15" orient="auto"><path d="M0 0L10 5L0 10z" fill="'+RENK[r]+'"/></marker>'; }).join('') + '</defs>';
+    /* Sol sütun: başlangıç adımları */
+    s += '<g class="sd"><rect class="uc" x="75" y="6" width="130" height="44" rx="22"/><text class="tu" x="140" y="37">Başla</text></g>';
+    s += ok(null, '', '140,50 140,68', 'n');
+    s += dug('gir', 'Girdi: Barkod', '<polygon class="n" points="70,70 228,70 210,114 52,114"/><text x="140" y="101">Barkod</text>');
+    s += ok(null, '', '140,114 140,132', 'n');
+    s += dug('n', 'Girdi: N', '<polygon class="n" points="70,134 228,134 210,178 52,178"/><text x="140" y="165">N</text>');
+    s += ok(null, '', '140,178 140,196', 'n');
+    s += dug('s1', 'İşlem: Sayaç = 1', '<rect class="n" x="55" y="198" width="170" height="44" rx="7"/><text x="140" y="229">Sayaç = 1</text>');
+    s += ok(null, '', '140,242 140,260', 'n');
+    s += dug('r0', 'İşlem: Raf = Bulunamadı', '<rect class="n" x="5" y="262" width="270" height="44" rx="7"/><text x="140" y="293">Raf = “Bulunamadı”</text>');
+    s += ok(null, '', '275,284 292,284 292,12 470,12 470,30', 'n');
+    /* Orta sütun: iki karar ve sayaç */
+    s += dug('k1', 'Karar: Sayaç küçük eşit N mi?', '<polygon class="n" points="470,32 595,70 470,108 345,70"/><text x="470" y="79">Sayaç &lt;= N ?</text>');
+    s += ok(null, '', '470,108 470,148', 'n') + '<text class="ev" x="480" y="137">Evet</text>';
+    s += dug('k2', 'Karar: Kayıt Sayaç eşit Barkod mu?', '<polygon class="n" points="470,150 605,206 470,262 335,206"/><text x="470" y="199">Kayıt(Sayaç)</text><text x="470" y="229">= Barkod ?</text>');
+    s += ok('k2h', 'Ok: ikinci kararın Hayır kolu', '470,262 470,316', ar) + '<text class="ha" x="480" y="297">Hayır</text>';
+    s += dug('art', 'İşlem: Sayaç = Sayaç + 1', '<rect class="n" x="345" y="318" width="250" height="44" rx="7"/><text x="470" y="349">Sayaç = Sayaç + 1</text>');
+    s += ok('donus', 'Ok: döngünün karara dönüşü', '470,362 470,390 312,390 312,70 343,70', ar);
+    /* Sağ sütun: raf ataması, çıktı, bitiş */
+    s += ok(null, '', '605,206 639,206', 'n') + '<text class="ev" x="598" y="178">Evet</text>';
+    s += dug('raf', 'İşlem: Raf = Kaydın rafı', '<rect class="n" x="641" y="184" width="252" height="44" rx="7"/><text x="767" y="215">Raf = Kaydın rafı</text>');
+    s += ok('k1h', 'Ok: ilk kararın Hayır kolu', '595,70 908,70 908,440 854,440', ar) + '<text class="ha" x="610" y="60">Hayır</text>';
+    s += dug('cik', 'Çıktı: Raf', '<path class="n" d="M682 415h170v46c-28 -13 -57 13 -85 4s-57 -13 -85 4z"/><text x="767" y="446">Raf</text>');
+    s += ok(null, '', '767,470 767,488', 'n');
+    s += '<g class="sd"><rect class="uc" x="702" y="490" width="130" height="44" rx="22"/><text class="tu" x="767" y="521">Bitir</text></g>';
+    /* Hatanın bulunduğu ok */
+    if (durum === 'duzeltilmis') s += ok(null, '', '767,228 767,413', 'y', 'duz');
+    else s += ok('ok', 'Ok: Raf = Kaydın rafı adımından çıkan ok', '767,228 767,340 597,340', durum === 'isaretli' ? 'k' : ar, durum === 'isaretli' ? 'hat' : '');
+    akis.innerHTML = s + '</svg>';
+  }
+  function isik(ids){
+    $$('.sd.aktif', akis).forEach(function(n){ n.classList.remove('aktif'); });
+    (ids || []).forEach(function(id){ var n = $('[data-id="'+id+'"]', akis); if (n) n.classList.add('aktif'); });
+  }
+  async function iz(ids, ms){ for (var i=0;i<ids.length;i++){ isik([ids[i]]); await bekle(ms); } isik(null); }
+  svgCiz(false, 'hatali');
   var LISTE = [10, 1000, 100000], SURE = {10:900, 1000:2200, 100000:4200};
   $('#g3-cipler').innerHTML = LISTE.map(function(n){ return '<button type="button" class="cip" data-n="'+n+'">'+sayi(n)+' kayıt</button>'; }).join('');
   var kutu = $('#g3-sayac .yapilan'), sayiEl = $('#g3-sayi');
@@ -1814,11 +1889,11 @@ function etkiNeden(dogru, dogruMetin, digerleri){
     var n = +c.getAttribute('data-n');
     kutu.classList.remove('fazla', 'tam'); sayiEl.textContent = '0';
     ciktiYaz(cikti, 'Aranıyor…', 'calisiyor');
-    await yolIzle(akis, ['gir','s1'], 250);
-    vurguCok(akis, ['kar','kon','art']);
+    await iz(['gir','n','s1','r0'], 220);
+    isik(['k1','k2','art']);
     await say(n, SURE[n]);
     kutu.classList.add('fazla');
-    vurgu(akis, 'cik');
+    isik(['cik']);
     ciktiYaz(cikti, 'Raf: B-12', 'iyi', 'Beklenen: Raf B-12');
     satirEkle(tb, [{t:sayi(n)}, {t:'Raf: B-12'}, {t:'3'}, {t:sayi(n), s:'kotu-h'}], false, 3);
     c.classList.add('kullanildi'); D.mesgul = false;
@@ -1828,28 +1903,44 @@ function etkiNeden(dogru, dogruMetin, digerleri){
     var b = $('#g3-etki-btn'); if (b.hidden){ b.hidden = false; b.focus(); }
   });
   gorevKur(sec, 3, akis, {
-    diyagram: diyagram(HATALI), hataId: 'kar', hataMetin: HATALI, hataNeden: 'Koşul, kitap bulunduktan sonra da döngüyü sürdürüyor.',
+    ciz: svgCiz, hataId: 'ok',
+    bulBaslik: 'Akış diyagramındaki hatalı şekle ya da oka dokununuz.',
+    hataOnek: 'Hatalı ok: ', hataMetin: '“Raf = Kaydın rafı” adımından çıkan ok',
+    hataNeden: 'Kitap bulunduktan sonra ok döngüye dönüyor. Kalan kayıtlar da kontrol ediliyor.',
+    duzeltBaslik: 'Hatalı ok nereye gitmeli? Doğru düzeltmeyi seçiniz.',
+    duzeltmeOzet: 'Ok, Raf çıktısına gider.',
     karsi: function(){ return ['Raf: B-12, 3 kontrolde', 'Raf: B-12, ' + sayi(D.enBuyuk || 1000) + ' kontrolde']; },
     etki: 'Performans sorunu',
     etkiNeden: etkiNeden('Performans sorunu', 'Çıktı doğru ama program gereksiz kontrol yaptığı için yavaş çalışıyor.', {
       'Yanlış sonuç': 'Çıktı doğru: Raf B-12. Sorun, çıktının değerinde değil.',
       'Beklenmedik davranış': 'Program çökmüyor ve sonunda duruyor.',
       'Güvenlik açığı': 'Yetkisiz erişim ya da açığa çıkan veri yok.' }),
-    bulNeden: { gir:'Girdi doğru alınıyor. Döngüyü inceleyiniz.', s1:'Sayaç 1\'den başlamalı. Arama 1. kayıttan başlar. Bu adım doğru.', kon:'Sıradaki kayıt kontrol edilmeli. Bu adım doğru.',
-                art:'Sayaç 1 artınca bir sonraki kayda geçilir. Bu adım doğru.', cik:'Bu şekil yalnızca bulunan rafı gösteriyor.' },
+    bulNeden: {
+      gir:'Girdi doğru alınıyor. Döngüyü inceleyiniz.', n:'Girdi doğru alınıyor. Döngüyü inceleyiniz.',
+      s1:'Sayaç 1\'den başlamalı. Arama 1. kayıttan başlar. Bu adım doğru.',
+      r0:'Kitap bulunamazsa çıktı “Bulunamadı” olmalı. Bu adım doğru.',
+      k1:'Liste bitene kadar aranmalı. Bu karar doğru.',
+      k2:'Kayıt, barkodla karşılaştırılmalı. Bu karar doğru.',
+      art:'Kayıt eşleşmezse bir sonraki kayda geçilmeli. Bu adım doğru.',
+      raf:'Bulunan kitabın rafı saklanmalı. Bu adım doğru.',
+      cik:'Bu şekil yalnızca Raf değerini gösteriyor.',
+      donus:'Sayaç artınca karara dönülmeli. Bu ok doğru.',
+      k1h:'Liste bitince çıktıya gidilmeli. Bu ok doğru.',
+      k2h:'Kayıt eşleşmezse sayaç artırılmalı. Bu ok doğru.' },
     duzeltmeler: [
-      {m:'Bulunmadı ve Sayaç &lt;= N ?', duz:'Bulunmadı ve Sayaç <= N ?', dogru:true, neden:'Doğru seçim. Kitap bulununca döngü biter, gereksiz kontrol yapılmaz.'},
-      {m:'Sayaç &lt;= 3 ?', neden:'Yalnızca ilk 3 kayda bakılır. Sonraki kayıtlardaki kitaplar bulunamaz.'},
-      {m:'Sayaç &lt; N ?', neden:'Yalnızca son kayıt atlanır. Gereksiz kontroller sürer.'}
+      {m:'“Sayaç &lt;= N ?” kararına', neden:'Döngü yine sürer. Sayaç artmadığı için aynı kayıt tekrar tekrar kontrol edilir.'},
+      {m:'Raf çıktısına', dogru:true, neden:'Doğru seçim. Kitap bulununca döngü biter, gereksiz kontrol yapılmaz.'},
+      {m:'Bitir şekline', neden:'Program, rafı göstermeden biter.'}
     ],
     yenidenBaslik: ['Kayıt', 'Çıktı', 'Gereken', 'Yapılan'],
     yeniden: async function(t){
       for (var i=0;i<LISTE.length;i++){
-        await yolIzle(akis, ['gir','s1'], 180);
-        vurguCok(akis, ['kar','kon','art']); await bekle(450);
-        vurgu(akis, 'cik'); await bekle(250);
+        await iz(['gir','n','s1','r0'], 150);
+        isik(['k1','k2','art']); await bekle(380);
+        await iz(['k1','k2','raf','cik'], 200);
         satirEkle(t, [{t:sayi(LISTE[i])}, {t:'Raf: B-12'}, {t:'3'}, {t:'3', s:'iyi'}], false, 3); EBA.ses.cal('tik');
       }
+      isik(null);
     }
   });
 })();
