@@ -563,8 +563,12 @@ html[data-hareket="kapali"] *,html[data-hareket="kapali"] *::before,html[data-ha
 #bildirim{font-size:calc(28px * var(--fs) * var(--bk,1))}
 
 /* Kitap Arama: iç içe iki kararlı akış diyagramı SVG olarak çizilir (08.12.2026) */
-#g3 .gorev-izgara{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
-.sakis{width:calc(860px * var(--k,1));max-width:none;height:auto;display:block;flex:0 0 auto}
+/* Sayfa düzeni: diyagram paneli yönergenin hemen altından başlar ve tüm yüksekliği kullanır; tanım satırı sağ sütunun başındadır */
+#g3 .gorev-izgara{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}
+#g3 .sag-sutun{display:flex;flex-direction:column;gap:22px;min-width:0}
+#g3 .sag-sutun .tanim{margin:0}
+#g3 .akis-panel{justify-content:center}
+.sakis{width:calc(712px * var(--k,1));max-width:none;height:auto;display:block;flex:0 0 auto}
 .sakis text{font-size:26px;fill:var(--murekkep);text-anchor:middle}
 .sakis .n{fill:#EEF1F5;stroke:var(--murekkep);stroke-width:2.5}
 .sakis .uc{fill:var(--murekkep)} .sakis .tu{fill:#fff}
@@ -682,11 +686,12 @@ html[data-hareket="kapali"] *,html[data-hareket="kapali"] *::before,html[data-ha
     <!-- 3) GÖREV 3: KİTAP ARAMA (kayıt sayısını değiştir → performans sorunu) -->
     <section class="ekran gorev" id="g3" data-baslik="Görev 3: Kitap arama" data-stitle="Kitap Arama" aria-labelledby="g3-baslik">
       <div class="yonerge"><h2 id="g3-baslik">Kitap arama programını farklı listelerle çalıştırıp hatayı gideriniz.</h2><span class="gorev-nokta" data-g="3" role="img" aria-label="Görev 3 / 4"><i></i><i></i><i></i><i></i></span></div>
-      <div class="tanim"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMjQwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImEiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM1QzZCQzAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyODM1OTMiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iYiIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzRGQTNFMCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzIzNzJBNiIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJjIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZGRkZGIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRTNGMEZCIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PGVsbGlwc2UgY3g9IjEyMCIgY3k9IjIyNCIgcng9Ijc4IiByeT0iOSIgZmlsbD0iIzFDMkI0NSIgb3BhY2l0eT0iLjEyIi8+CjxyZWN0IHg9IjI4IiB5PSIzMCIgd2lkdGg9IjEzNiIgaGVpZ2h0PSIxNzIiIHJ4PSIxMiIgZmlsbD0idXJsKCNjKSIgc3Ryb2tlPSIjMjM3MkE2IiBzdHJva2Utd2lkdGg9IjYiLz4KPGcgZmlsbD0iI0I5QzZEOCI+PHJlY3QgeD0iNDYiIHk9IjU0IiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEyIiByeD0iNiIvPjxyZWN0IHg9IjQ2IiB5PSI4MiIgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMiIgcng9IjYiLz48cmVjdCB4PSI0NiIgeT0iMTM4IiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEyIiByeD0iNiIvPjxyZWN0IHg9IjQ2IiB5PSIxNjYiIHdpZHRoPSIxMDAiIGhlaWdodD0iMTIiIHJ4PSI2Ii8+PC9nPjxyZWN0IHg9IjQ2IiB5PSIxMTAiIHdpZHRoPSIxMDAiIGhlaWdodD0iMTIiIHJ4PSI2IiBmaWxsPSIjRTBBOTJFIi8+CjxwYXRoIGQ9Ik0xNzYgMTY4bDM2IDM2IiBzdHJva2U9InVybCgjYSkiIHN0cm9rZS13aWR0aD0iMjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjE1MCIgY3k9IjE0MCIgcj0iNDYiIGZpbGw9InVybCgjYikiLz48Y2lyY2xlIGN4PSIxNTAiIGN5PSIxNDAiIHI9IjM0IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuOTIiLz48cmVjdCB4PSIxMjgiIHk9IjEzNCIgd2lkdGg9IjQ0IiBoZWlnaHQ9IjEyIiByeD0iNiIgZmlsbD0iI0UwQTkyRSIvPgo8L3N2Zz4K" alt="Listede arama yapan büyüteç"><p><span class="ad">Kitap Arama:</span> Barkodu girilen kitabı N kayıtlık listede sırayla arayıp rafını gösteren algoritmadır.</p></div>
       <div class="gorev-izgara">
         <div class="kart-panel sol-panel akis-panel">
           <div class="akis" id="g3-akis" aria-label="Kitap arama akış diyagramı"></div>
         </div>
+        <div class="sag-sutun">
+        <div class="tanim"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMjQwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImEiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM1QzZCQzAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyODM1OTMiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iYiIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzRGQTNFMCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzIzNzJBNiIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJjIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZGRkZGIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRTNGMEZCIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PGVsbGlwc2UgY3g9IjEyMCIgY3k9IjIyNCIgcng9Ijc4IiByeT0iOSIgZmlsbD0iIzFDMkI0NSIgb3BhY2l0eT0iLjEyIi8+CjxyZWN0IHg9IjI4IiB5PSIzMCIgd2lkdGg9IjEzNiIgaGVpZ2h0PSIxNzIiIHJ4PSIxMiIgZmlsbD0idXJsKCNjKSIgc3Ryb2tlPSIjMjM3MkE2IiBzdHJva2Utd2lkdGg9IjYiLz4KPGcgZmlsbD0iI0I5QzZEOCI+PHJlY3QgeD0iNDYiIHk9IjU0IiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEyIiByeD0iNiIvPjxyZWN0IHg9IjQ2IiB5PSI4MiIgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMiIgcng9IjYiLz48cmVjdCB4PSI0NiIgeT0iMTM4IiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEyIiByeD0iNiIvPjxyZWN0IHg9IjQ2IiB5PSIxNjYiIHdpZHRoPSIxMDAiIGhlaWdodD0iMTIiIHJ4PSI2Ii8+PC9nPjxyZWN0IHg9IjQ2IiB5PSIxMTAiIHdpZHRoPSIxMDAiIGhlaWdodD0iMTIiIHJ4PSI2IiBmaWxsPSIjRTBBOTJFIi8+CjxwYXRoIGQ9Ik0xNzYgMTY4bDM2IDM2IiBzdHJva2U9InVybCgjYSkiIHN0cm9rZS13aWR0aD0iMjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjE1MCIgY3k9IjE0MCIgcj0iNDYiIGZpbGw9InVybCgjYikiLz48Y2lyY2xlIGN4PSIxNTAiIGN5PSIxNDAiIHI9IjM0IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuOTIiLz48cmVjdCB4PSIxMjgiIHk9IjEzNCIgd2lkdGg9IjQ0IiBoZWlnaHQ9IjEyIiByeD0iNiIgZmlsbD0iI0UwQTkyRSIvPgo8L3N2Zz4K" alt="Listede arama yapan büyüteç"><p><span class="ad">Kitap Arama:</span> Barkodu girilen kitabı N kayıtlık listede sırayla arayıp rafını gösteren algoritmadır.</p></div>
         <div class="kart-panel">
           <div class="asama" data-asama="test">
             <h3 class="panel-baslik">Kayıt sayısı seçiniz. Aranan kitap 3. kayıtta.</h3>
@@ -704,6 +709,7 @@ html[data-hareket="kapali"] *,html[data-hareket="kapali"] *::before,html[data-ha
           <div class="asama" data-asama="duzelt" hidden></div>
           <div class="asama" data-asama="yeniden" hidden></div>
           <div class="asama" data-asama="bitti" hidden></div>
+        </div>
         </div>
       </div>
     </section>
@@ -1830,36 +1836,35 @@ function etkiNeden(dogru, dogruMetin, digerleri){
       return '<g class="sd sok" data-id="'+id+'"'+(tikla ? ' data-tik tabindex="0" role="button" aria-label="'+ad+'"' : '')+'>'+cz+'<polyline class="iz" points="'+p+'"/></g>';
     }
     var ar = tikla ? 'a' : 'n';
-    var s = '<svg class="sakis'+(tikla ? ' tik' : '')+'" viewBox="0 0 924 544" role="group" aria-label="Kitap arama akış diyagramı"><defs>' +
-      ['n','a','k','y'].map(function(r){ return '<marker id="g3ok-'+r+'" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="15" orient="auto"><path d="M0 0L10 5L0 10z" fill="'+RENK[r]+'"/></marker>'; }).join('') + '</defs>';
-    /* Sol sütun: başlangıç adımları */
-    s += '<g class="sd"><rect class="uc" x="75" y="6" width="130" height="44" rx="22"/><text class="tu" x="140" y="37">Başla</text></g>';
-    s += ok(null, '', '140,50 140,68', 'n');
-    s += dug('gir', 'Girdi: Barkod', '<polygon class="n" points="70,70 228,70 210,114 52,114"/><text x="140" y="101">Barkod</text>');
-    s += ok(null, '', '140,114 140,132', 'n');
-    s += dug('n', 'Girdi: N', '<polygon class="n" points="70,134 228,134 210,178 52,178"/><text x="140" y="165">N</text>');
-    s += ok(null, '', '140,178 140,196', 'n');
-    s += dug('s1', 'İşlem: Sayaç = 1', '<rect class="n" x="55" y="198" width="170" height="44" rx="7"/><text x="140" y="229">Sayaç = 1</text>');
-    s += ok(null, '', '140,242 140,260', 'n');
-    s += dug('r0', 'İşlem: Raf = Bulunamadı', '<rect class="n" x="5" y="262" width="270" height="44" rx="7"/><text x="140" y="293">Raf = “Bulunamadı”</text>');
-    s += ok(null, '', '275,284 292,284 292,12 470,12 470,30', 'n');
-    /* Orta sütun: iki karar ve sayaç */
-    s += dug('k1', 'Karar: Sayaç küçük eşit N mi?', '<polygon class="n" points="470,32 595,70 470,108 345,70"/><text x="470" y="79">Sayaç &lt;= N ?</text>');
-    s += ok(null, '', '470,108 470,148', 'n') + '<text class="ev" x="480" y="137">Evet</text>';
-    s += dug('k2', 'Karar: Kayıt Sayaç eşit Barkod mu?', '<polygon class="n" points="470,150 605,206 470,262 335,206"/><text x="470" y="199">Kayıt(Sayaç)</text><text x="470" y="229">= Barkod ?</text>');
-    s += ok('k2h', 'Ok: ikinci kararın Hayır kolu', '470,262 470,316', ar) + '<text class="ha" x="480" y="297">Hayır</text>';
-    s += dug('art', 'İşlem: Sayaç = Sayaç + 1', '<rect class="n" x="345" y="318" width="250" height="44" rx="7"/><text x="470" y="349">Sayaç = Sayaç + 1</text>');
-    s += ok('donus', 'Ok: döngünün karara dönüşü', '470,362 470,390 312,390 312,70 343,70', ar);
-    /* Sağ sütun: raf ataması, çıktı, bitiş */
-    s += ok(null, '', '605,206 639,206', 'n') + '<text class="ev" x="598" y="178">Evet</text>';
-    s += dug('raf', 'İşlem: Raf = Kaydın rafı', '<rect class="n" x="641" y="184" width="252" height="44" rx="7"/><text x="767" y="215">Raf = Kaydın rafı</text>');
-    s += ok('k1h', 'Ok: ilk kararın Hayır kolu', '595,70 908,70 908,440 854,440', ar) + '<text class="ha" x="610" y="60">Hayır</text>';
-    s += dug('cik', 'Çıktı: Raf', '<path class="n" d="M682 415h170v46c-28 -13 -57 13 -85 4s-57 -13 -85 4z"/><text x="767" y="446">Raf</text>');
-    s += ok(null, '', '767,470 767,488', 'n');
-    s += '<g class="sd"><rect class="uc" x="702" y="490" width="130" height="44" rx="22"/><text class="tu" x="767" y="521">Bitir</text></g>';
+    var s = '<svg class="sakis'+(tikla ? ' tik' : '')+'" viewBox="0 0 712 604" role="group" aria-label="Kitap arama akış diyagramı"><defs>' +
+      ['n','a','k','y'].map(function(r){ return '<marker id="g3ok-'+r+'" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto"><path d="M0 0L10 5L0 10z" fill="'+RENK[r]+'"/></marker>'; }).join('') + '</defs>';
+    /* Ana hat: yukarıdan aşağıya */
+    s += '<g class="sd"><rect class="uc" x="175" y="4" width="130" height="38" rx="19"/><text class="tu" x="240" y="32">Başla</text></g>';
+    s += ok(null, '', '240,42 240,60', 'n');
+    s += dug('gir', 'Girdi: Barkod', '<polygon class="n" points="168,62 326,62 312,100 154,100"/><text x="240" y="90">Barkod</text>');
+    s += ok(null, '', '240,100 240,118', 'n');
+    s += dug('n', 'Girdi: N', '<polygon class="n" points="168,120 326,120 312,158 154,158"/><text x="240" y="148">N</text>');
+    s += ok(null, '', '240,158 240,176', 'n');
+    s += dug('s1', 'İşlem: Sayaç = 1', '<rect class="n" x="155" y="178" width="170" height="38" rx="7"/><text x="240" y="206">Sayaç = 1</text>');
+    s += ok(null, '', '240,216 240,234', 'n');
+    s += dug('r0', 'İşlem: Raf = Bulunamadı', '<rect class="n" x="105" y="236" width="270" height="38" rx="7"/><text x="240" y="264">Raf = “Bulunamadı”</text>');
+    s += ok(null, '', '240,274 240,292', 'n');
+    s += dug('k1', 'Karar: Sayaç küçük eşit N mi?', '<polygon class="n" points="240,294 365,330 240,366 115,330"/><text x="240" y="339">Sayaç &lt;= N ?</text>');
+    s += ok(null, '', '240,366 240,392', 'n') + '<text class="ev" x="250" y="386">Evet</text>';
+    s += dug('k2', 'Karar: Kayıt Sayaç eşit Barkod mu?', '<polygon class="n" points="240,394 385,444 240,494 95,444"/><text x="240" y="437">Kayıt(Sayaç)</text><text x="240" y="467">= Barkod ?</text>');
+    s += ok('k2h', 'Ok: ikinci kararın Hayır kolu', '240,494 240,520', ar) + '<text class="ha" x="250" y="514">Hayır</text>';
+    s += dug('art', 'İşlem: Sayaç = Sayaç + 1', '<rect class="n" x="115" y="522" width="250" height="38" rx="7"/><text x="240" y="550">Sayaç = Sayaç + 1</text>');
+    s += ok('donus', 'Ok: döngünün karara dönüşü', '240,560 240,582 40,582 40,330 113,330', ar);
+    /* Sağ kol: raf ataması, çıktı, bitiş */
+    s += ok(null, '', '385,444 438,444', 'n') + '<text class="ev" x="388" y="434">Evet</text>';
+    s += dug('raf', 'İşlem: Raf = Kaydın rafı', '<rect class="n" x="440" y="425" width="238" height="38" rx="7"/><text x="559" y="453">Raf = Kaydın rafı</text>');
+    s += ok('k1h', 'Ok: ilk kararın Hayır kolu', '365,330 700,330 700,519 679,519', ar) + '<text class="ha" x="380" y="320">Hayır</text>';
+    s += dug('cik', 'Çıktı: Raf', '<path class="n" d="M525 498h152v40c-25 -11 -51 11 -76 4s-51 -11 -76 4z"/><text x="601" y="526">Raf</text>');
+    s += ok(null, '', '601,544 601,560', 'n');
+    s += '<g class="sd"><rect class="uc" x="536" y="562" width="130" height="38" rx="19"/><text class="tu" x="601" y="590">Bitir</text></g>';
     /* Hatanın bulunduğu ok */
-    if (durum === 'duzeltilmis') s += ok(null, '', '767,228 767,413', 'y', 'duz');
-    else s += ok('ok', 'Ok: Raf = Kaydın rafı adımından çıkan ok', '767,228 767,340 597,340', durum === 'isaretli' ? 'k' : ar, durum === 'isaretli' ? 'hat' : '');
+    if (durum === 'duzeltilmis') s += ok(null, '', '601,463 601,496', 'y', 'duz');
+    else s += ok('ok', 'Ok: Raf = Kaydın rafı adımından çıkan ok', '482,463 482,541 367,541', durum === 'isaretli' ? 'k' : ar, durum === 'isaretli' ? 'hat' : '');
     akis.innerHTML = s + '</svg>';
   }
   function isik(ids){
