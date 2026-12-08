@@ -1483,6 +1483,13 @@ cumle = function(s){ s = s.replace(/\.\s*$/, ''); return /[?!]$/.test(s) ? s : s
 ekranTasiyor = function(e){
   return e.scrollHeight > e.clientHeight + 1 || $$('.tablo-kap', e).some(function(t){ return t.offsetParent && t.scrollWidth > t.clientWidth + 1; });
 };
+/* İlk sayfada (Başlayınız.) Geri düğmesi de yok (kullanıcı isteği, 08.12.2026) */
+var ileriGosterIlk = ileriGoster;
+ileriGoster = function(n){
+  ileriGosterIlk(n);
+  var g = document.getElementById('btn-geri');
+  if (g){ g.style.visibility = n === 0 ? 'hidden' : ''; g.setAttribute('aria-hidden', n === 0 ? 'true' : 'false'); }
+};
 var ETKILER = ['Yanlış sonuç', 'Beklenmedik davranış', 'Performans sorunu', 'Güvenlik açığı'];
 var BAS = {id:'bas', tur:'bas', m:'Başla'}, BIT = {id:'bit', tur:'bit', m:'Bitir'};
 var AYNI = {t:IK.ok+' Aynı', s:'iyi'}, FARKLI = {t:IK.x+' Farklı', s:'kotu-h'};
