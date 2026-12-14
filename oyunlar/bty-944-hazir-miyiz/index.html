@@ -549,7 +549,7 @@ function boyutla(){
   sahne.style.width = w + 'px'; sahne.style.height = h + 'px';
   $('serit').style.width = w + 'px'; $('serit').style.height = serit + 'px';
   altyaziKutu.style.fontSize = Math.max(12, Math.min(28, Math.min(w * 0.02, serit * 0.3))) + 'px';
-  $('kontrol').style.width = w + 'px';
+  $('kontrol').style.width = G + 'px';   // çubuk çerçevenin tamamını kaplar (EBA gibi 16:9'dan geniş çerçevede yanlarda boşluk kalmasın)
   katman.style.transform = 'scale(' + (w / 1920) + ')';
 }
 window.addEventListener('resize', boyutla);
