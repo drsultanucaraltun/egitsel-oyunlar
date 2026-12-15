@@ -621,6 +621,20 @@ html[data-hareket="kapali"] .sahne-kutu *,html[data-hareket="kapali"] .kapak *,h
 #g3 .akis{--dh:calc(50px * var(--k))}
 #g3 .sag .tanim{margin:0}
 #g3 .sahne-kutu{height:300px}
+
+/* 15.12.2026 eleştiri düzeltmeleri */
+/* Program çıktısı penceresi içeriği kadar genişler, hiçbir parçası küçülmez ya da başka yazının üstüne binmez. Dar kalırsa başlık alt satıra iner. */
+.soru-ust.cikti-ust{flex-wrap:wrap;row-gap:10px}
+.soru-ust.cikti-ust .panel-baslik{flex:1 1 260px}
+.soru-ust.cikti-ust .cikti-pencere{flex:0 0 auto;margin-left:auto;gap:16px}
+.soru-ust.cikti-ust .cikti-pencere .bas,.soru-ust.cikti-ust .cikti-pencere .deger,.soru-ust.cikti-ust .cikti-pencere .damga{flex:0 0 auto;white-space:nowrap}
+.cikti-pencere .damga{transform:none;margin-left:0}
+/* Sahnedeki sonuç rozeti adım göstergesinin ve figürlerin üstüne binmez */
+.durum-rozet{max-width:calc(100% - 420px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Balon Turu: işlem şekillerindeki atama tek satırda kalır */
+#g3 .akis .d{white-space:nowrap}
+#g3 .akis .kol{padding-left:6px;padding-right:6px}
+.denemeler .cip{white-space:normal}
 </style>
 </head>
 <body>
@@ -1925,7 +1939,7 @@ function denemeAd(i, veri){ return DENEME[i] + '<br><span class="kucuk">' + veri
     rozet(sec, null); ciktiYaz(cikti, 'Çalışıyor…', 'calisiyor');
     var y = await ucus(ks, s), ayni = y === bek;
     ciktiYaz(cikti, metre(y), ayni ? 'iyi' : 'kotu', 'Beklenen: ' + metre(bek));
-    rozet(sec, komutAd(ks) + ': ' + (y < 0 ? 'Balon yerin altında, ' + metre(y) + '.' : metre(y) + (ayni ? '. Beklenen çıktıyla aynı.' : '. Beklenen: ' + metre(bek) + '.')), ayni ? 'iyi' : 'kotu');
+    rozet(sec, y < 0 ? 'Balon yerin ' + Math.abs(y) + ' metre altında.' : ayni ? 'Balon ' + (y ? y + ' metre yükseklikte.' : 'yerde.') : 'Balon ' + (y ? y + ' metre yükseklikte' : 'yerde') + ' kaldı.', ayni ? 'iyi' : 'kotu');
     return {ayni: ayni, y: y, bek: bek};
   }
   akisCiz(akis, SURUM.hatali.d()); zemin(); spr(dunya, 'balon', BW, BX, ust(0), 10, 'balon');
