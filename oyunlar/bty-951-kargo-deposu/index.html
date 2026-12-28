@@ -121,7 +121,9 @@ main{display:grid;grid-template-columns:38% minmax(0,1fr);gap:.8rem;min-height:0
   </div>
 
 <style>
-#panel{padding:.7rem 1rem;height:13.2rem;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:.45rem}
+#panel{padding:.7rem 1rem;height:13.2rem;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:.5rem}
+#donut{grid-row:2}
+#govde{grid-row:3}   /* dönüt şeridi sorunun hemen altında, seçeneklerin üstünde durur */
 #soruSatir{display:flex;justify-content:space-between;gap:1rem;align-items:center}
 #soru{font-size:1.2rem}
 #hak{white-space:nowrap;font-size:1.05rem;color:#55636f}
@@ -143,9 +145,9 @@ main{display:grid;grid-template-columns:38% minmax(0,1fr);gap:.8rem;min-height:0
 #tablo th{background:#EAF3FA}
 #tablo tr.iyi td{background:#DDF3E6}
 #tablo tr.kotu td{background:#F7D9D1}
-#donut{display:flex;align-items:center;gap:.8rem;border-radius:.6rem;padding:.4rem .8rem;font-size:1.1rem;min-height:2.7rem;background:#F1F5F8}
-#donut.dogru{background:#DDF3E6}
-#donut.yanlis{background:#F7D9D1}
+#donut{display:flex;align-items:center;gap:.8rem;border-radius:.6rem;padding:.45rem .9rem;font-size:1.2rem;min-height:2.9rem;background:#F1F5F8;border-left:.45rem solid var(--mavi)}
+#donut.dogru{background:#DDF3E6;border-left-color:var(--yesil)}
+#donut.yanlis{background:#F7D9D1;border-left-color:var(--kiremit)}
 #donut:empty{visibility:hidden}
 #donut span{flex:1}
 #donut button{background:var(--mavi);color:#fff;border:0;border-radius:.5rem;padding:.4rem 1rem;white-space:nowrap}
@@ -167,6 +169,14 @@ footer{display:flex;justify-content:flex-end;gap:1.9rem;padding-right:.6rem}
 @keyframes ileriNabiz{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 .ortu{position:absolute;inset:0;display:grid;place-items:center;background:rgba(238,243,247,.6);z-index:5}
 .ortu[hidden]{display:none}
+/* kural: giriş ve sonuç katmanı başlığın altındaki alanı opak beyaz kaplar */
+.ortu{inset:4.3rem 1.2rem .8rem;background:#fff;border:.08rem solid var(--cizgi);border-radius:.8rem}
+.ortu .ic{border:0;box-shadow:none}
+#donutKat{z-index:7}
+#donutKat .ic{border-top:.5rem solid var(--mavi);border-radius:.8rem;background:#F1F5F8;padding:1.8rem 2.6rem 2rem}
+#donutKat .ic.dogru{border-top-color:var(--yesil);background:#DDF3E6}
+#donutKat .ic.yanlis{border-top-color:var(--kiremit);background:#F7D9D1}
+#donutKat p{font-size:1.35rem;margin:0 0 1.4rem}
 .ortu .ic{background:#fff;border:.08rem solid var(--cizgi);border-radius:1rem;padding:2rem 2.6rem;max-width:44rem;text-align:center;box-shadow:0 1rem 3rem rgba(31,58,95,.18)}
 .ortu h2{margin:0 0 .6rem;font-size:2.2rem;color:var(--mavi)}
 .ortu p{margin:.4rem 0 1.2rem;font-size:1.25rem}
@@ -185,6 +195,12 @@ footer{display:flex;justify-content:flex-end;gap:1.9rem;padding-right:.6rem}
     <p>Taşıyıcı robotla raflardaki kolileri arayınız.</p>
     <ul><li>Doğrusal arama</li><li>İkili arama</li><li>Akış diyagramı</li></ul>
     <button id="basla" type="button">Başlayınız.</button>
+  </div>
+</div>
+<div id="donutKat" class="ortu" hidden>
+  <div class="ic" role="alertdialog" aria-labelledby="donutMetin">
+    <p id="donutMetin"></p>
+    <button id="donutDevam" type="button">Devam ediniz.</button>
   </div>
 </div>
 <div id="sonuc" class="ortu" hidden>
@@ -506,14 +522,22 @@ function soruYaz(metin) { $('#soru').textContent = metin; }
 function hakYaz(kalan, toplam) {
   $('#hak').innerHTML = toplam ? 'Kalan hak' + Array.from({ length: toplam }, (_, i) => `<i${i < kalan ? '' : ' class="bitti"'}></i>`).join('') : '';
 }
-function donut(tur, metin, devamYazi, sesTur) {      // devamYazi verilirse düğmeye basılana kadar bekler
-  const d = $('#donut'); d.className = tur || ''; d.replaceChildren();
+function donut(tur, metin, devamYazi, sesTur) {
+  // devamYazi verilirse dönüt, opak beyaz katmanda gösterilir ve düğmeye basılana kadar beklenir
+  const d = $('#donut'), kat = $('#donutKat'); d.className = ''; d.replaceChildren(); kat.hidden = true;
   if (!metin) return Promise.resolve();
-  const s = document.createElement('span'); s.textContent = metin; d.append(s);
   if (tur === 'dogru' || tur === 'yanlis') sesCal(sesTur || tur);
-  queueMicrotask(yaziSigdir);
-  if (!devamYazi) return Promise.resolve();
-  return bekle(bitir => { const b = document.createElement('button'); b.type = 'button'; b.textContent = devamYazi; b.onclick = () => { d.replaceChildren(); d.className = ''; bitir(true); }; d.append(b); b.focus(); });
+  if (!devamYazi) {
+    d.className = tur || '';
+    const s = document.createElement('span'); s.textContent = metin; d.append(s);
+    queueMicrotask(yaziSigdir); return Promise.resolve();
+  }
+  return bekle(bitir => {
+    kat.firstElementChild.className = 'ic ' + (tur || '');
+    $('#donutMetin').textContent = metin;
+    const b = $('#donutDevam'); b.textContent = devamYazi; b.onclick = () => { kat.hidden = true; bitir(true); };
+    kat.hidden = false; b.focus();
+  });
 }
 function dugmeler(liste) {
   const kap = $('#secenekler'); kap.replaceChildren();
@@ -709,8 +733,8 @@ function git(n) {
   ekran = n; oturum++; const benim = oturum;
   bekleyen.forEach(r => r(undefined)); bekleyen.clear();
   animlar.forEach(a => a.res()); animlar.clear(); HIZ = 1; koliTik = null;
-  $('#giris').hidden = n !== 0; $('#sonuc').hidden = n !== 5;
-  $('#geri').hidden = n === 0; $('#ileri').hidden = n === 0 || n === 5; $('#ileri').classList.remove('nabiz');
+  $('#giris').hidden = n !== 0; $('#sonuc').hidden = n !== 5; $('#donutKat').hidden = true;
+  $('#geri').hidden = n === 0 || n === 5; $('#ileri').hidden = n === 0 || n === 5; $('#ileri').classList.remove('nabiz');
   document.querySelectorAll('#daireler li').forEach((li, i) => { li.className = i + 1 === n ? 'simdi' : (bitti[i + 1] ? 'tamam' : ''); if (i + 1 === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
   temizPanel(); vur(null); $('#uyg').classList.toggle('deney', n === 4);
   if (n < 1 || n > 4) { $('#gorevAd').textContent = ''; $('#yonerge').textContent = n === 0 ? 'Taşıyıcı robotla raflardaki kolileri arayınız.' : 'Etkinliği tamamladınız.'; return; }
