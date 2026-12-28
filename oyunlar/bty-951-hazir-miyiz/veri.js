@@ -51,9 +51,14 @@ window.VERI = {
   etkilesimler: [
     {"id": "k1", "tur": "tikla", "durak": 11.59, "devam": 12.19, "alanlar": [{"x": 180, "y": 350, "w": 600, "h": 100, "ad": "Arama Algoritmaları dalını açınız."}]},
     {"id": "k2", "tur": "tikla", "durak": 23.02, "devam": 23.62, "alanlar": [{"x": 1140, "y": 350, "w": 600, "h": 100, "ad": "Sıralama Algoritmaları dalını açınız."}]},
-    {"id": "e1", "tur": "secim", "durak": 53.97, "devam": 54.97, "dogru": 0, "butonlar": [{"x": 180, "y": 690, "w": 540, "h": 104, "ad": "Baştan sırayla bak"}, {"x": 764, "y": 690, "w": 540, "h": 104, "ad": "Ortadan başla"}], "geriBildirim": {"x": 180, "y": 835, "dogru": "Tebrikler!", "yanlis": "Tekrar düşününüz."}, "sesDali": {"dogru": "e1_dogru", "yanlis": "e1_yanlis"}},
-    {"id": "e2", "tur": "secim", "durak": 84.18, "devam": 85.18, "dogru": 1, "butonlar": [{"x": 180, "y": 690, "w": 300, "h": 104, "ad": "Sol yarı"}, {"x": 524, "y": 690, "w": 300, "h": 104, "ad": "Sağ yarı"}], "geriBildirim": {"x": 180, "y": 835, "dogru": "Tebrikler!", "yanlis": "Tekrar düşününüz."}, "sesDali": {"dogru": "e2_dogru", "yanlis": "e2_yanlis"}},
-    {"id": "e3", "tur": "secim", "durak": 97.64, "devam": 98.64, "dogru": 0, "butonlar": [{"x": 180, "y": 690, "w": 300, "h": 104, "ad": "Sol yarı"}, {"x": 524, "y": 690, "w": 300, "h": 104, "ad": "Sağ yarı"}], "geriBildirim": {"x": 180, "y": 835, "dogru": "Tebrikler!", "yanlis": "Tekrar düşününüz."}, "sesDali": {"dogru": "e3_dogru", "yanlis": "e3_yanlis"}},
-    {"id": "e4", "tur": "secim", "durak": 132.79, "devam": 133.79, "dogru": 0, "butonlar": [{"x": 1070, "y": 470, "w": 300, "h": 104, "ad": "10"}, {"x": 1414, "y": 470, "w": 300, "h": 104, "ad": "500"}], "geriBildirim": {"x": 1070, "y": 615, "dogru": "Tebrikler!", "yanlis": "Tekrar düşününüz."}, "sesDali": {"dogru": "e4_dogru", "yanlis": "e4_yanlis"}}
+    {"id": "e1", "tur": "secim", "durak": 53.97, "devam": 54.97, "dogru": 0, "butonlar": [{"x": 398, "y": 690, "w": 540, "h": 104, "ad": "Baştan sırayla bak"}, {"x": 982, "y": 690, "w": 540, "h": 104, "ad": "Ortadan başla"}], "geriBildirim": {"x": 780, "y": 820, "dogru": "Tebrikler!", "yanlis": "Tekrar düşününüz."}, "sesDali": {"dogru": "e1_dogru", "yanlis": "e1_yanlis"}},
+    {"id": "e2", "tur": "secim", "durak": 84.18, "devam": 85.18, "dogru": 1, "butonlar": [{"x": 638, "y": 690, "w": 300, "h": 104, "ad": "Sol yarı"}, {"x": 982, "y": 690, "w": 300, "h": 104, "ad": "Sağ yarı"}], "geriBildirim": {"x": 780, "y": 820, "dogru": "Tebrikler!", "yanlis": "Tekrar düşününüz."}, "sesDali": {"dogru": "e2_dogru", "yanlis": "e2_yanlis"}},
+    {"id": "e3", "tur": "secim", "durak": 97.64, "devam": 98.64, "dogru": 0, "butonlar": [{"x": 638, "y": 690, "w": 300, "h": 104, "ad": "Sol yarı"}, {"x": 982, "y": 690, "w": 300, "h": 104, "ad": "Sağ yarı"}], "geriBildirim": {"x": 780, "y": 820, "dogru": "Tebrikler!", "yanlis": "Tekrar düşününüz."}, "sesDali": {"dogru": "e3_dogru", "yanlis": "e3_yanlis"}},
+    {"id": "e4", "tur": "secim", "durak": 132.79, "devam": 133.79, "dogru": 0, "butonlar": [{"x": 1133, "y": 470, "w": 300, "h": 104, "ad": "10"}, {"x": 1477, "y": 470, "w": 300, "h": 104, "ad": "500"}], "geriBildirim": {"x": 1275, "y": 615, "dogru": "Tebrikler!", "yanlis": "Tekrar düşününüz."}, "sesDali": {"dogru": "e4_dogru", "yanlis": "e4_yanlis"}}
   ]
 };
+
+// 9.5.1: geri bildirim kâğıdı ortalanır.
+(function(){ var s = document.createElement('style');
+s.textContent = '.donut{left:0!important;right:0;margin:0 auto;width:-moz-max-content;width:max-content}.donut[data-etk="e4"]{left:1070px!important;right:80px}';
+document.head.appendChild(s); })();
