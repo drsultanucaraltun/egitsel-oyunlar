@@ -173,10 +173,18 @@ footer{display:flex;justify-content:flex-end;gap:1.9rem;padding-right:.6rem}
 .ortu{inset:4.3rem 1.2rem .8rem;background:#fff;border:.08rem solid var(--cizgi);border-radius:.8rem}
 .ortu .ic{border:0;box-shadow:none}
 #donutKat{z-index:7}
-#donutKat .ic{border-top:.5rem solid var(--mavi);border-radius:.8rem;background:#F1F5F8;padding:1.8rem 2.6rem 2rem}
-#donutKat .ic.dogru{border-top-color:var(--yesil);background:#DDF3E6}
-#donutKat .ic.yanlis{border-top-color:var(--kiremit);background:#F7D9D1}
-#donutKat p{font-size:1.35rem;margin:0 0 1.4rem}
+/* dönüt katmanı: opak beyaz zemin üstünde beyaz kart, üstte renkli çizgi, simge, başlık, metin, düğme */
+#donutKat .ic{border:.08rem solid var(--cizgi);border-top:.5rem solid var(--mavi);border-radius:1rem;background:#fff;padding:1.6rem 2.8rem 2rem;box-shadow:0 1rem 3rem rgba(31,58,95,.22);min-width:26rem}
+#donutKat .ic.dogru{border-top-color:var(--yesil)}
+#donutKat .ic.yanlis{border-top-color:var(--kiremit)}
+#donutSimge{width:4.6rem;height:4.6rem;display:block;margin:0 auto .3rem}
+#donutSimge path{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke:var(--mavi)}
+.dogru #donutSimge path{stroke:var(--yesil)}
+.yanlis #donutSimge path{stroke:#E03A2A}
+#donutBaslik{margin:0 0 .5rem;font-size:2.1rem;color:var(--mavi)}
+.dogru #donutBaslik{color:var(--yesil)}
+.yanlis #donutBaslik{color:var(--kiremit)}
+#donutKat p{font-size:1.3rem;margin:0 0 1.4rem}
 .ortu .ic{background:#fff;border:.08rem solid var(--cizgi);border-radius:1rem;padding:2rem 2.6rem;max-width:44rem;text-align:center;box-shadow:0 1rem 3rem rgba(31,58,95,.18)}
 .ortu h2{margin:0 0 .6rem;font-size:2.2rem;color:var(--mavi)}
 .ortu p{margin:.4rem 0 1.2rem;font-size:1.25rem}
@@ -198,7 +206,9 @@ footer{display:flex;justify-content:flex-end;gap:1.9rem;padding-right:.6rem}
   </div>
 </div>
 <div id="donutKat" class="ortu" hidden>
-  <div class="ic" role="alertdialog" aria-labelledby="donutMetin">
+  <div class="ic" role="alertdialog" aria-labelledby="donutBaslik" aria-describedby="donutMetin">
+    <svg id="donutSimge" viewBox="0 0 40 40" aria-hidden="true"><path d=""/></svg>
+    <h2 id="donutBaslik"></h2>
     <p id="donutMetin"></p>
     <button id="donutDevam" type="button">Devam ediniz.</button>
   </div>
@@ -534,6 +544,8 @@ function donut(tur, metin, devamYazi, sesTur) {
   }
   return bekle(bitir => {
     kat.firstElementChild.className = 'ic ' + (tur || '');
+    $('#donutSimge path').setAttribute('d', tur === 'yanlis' ? 'M9,9 L31,31 M31,9 L9,31' : 'M7,21 L16,30 L33,10');
+    $('#donutBaslik').textContent = tur === 'yanlis' ? 'Yanlış!' : 'Doğru!';
     $('#donutMetin').textContent = metin;
     const b = $('#donutDevam'); b.textContent = devamYazi; b.onclick = () => { kat.hidden = true; bitir(true); };
     kat.hidden = false; b.focus();
