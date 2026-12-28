@@ -5,12 +5,12 @@ window.VERI = {
   sesKlasoru: "ses/",
   storylineDegiskeni: "HazirMiyizBitti",
   sahneler: [
-    {"ad": "Büyük Resim", "son": 39.97, "kam": 0.016},
-    {"ad": "Karışık Liste", "son": 70.43, "kam": 0.016},
-    {"ad": "Sıralı Liste", "son": 91.02, "kam": 0.016},
-    {"ad": "Sıralı Liste", "son": 112.41, "kam": 0.016},
-    {"ad": "Kaç Karşılaştırma?", "son": 146.0, "kam": 0.016},
-    {"ad": "Düşünelim", "son": 167.54, "kam": 0.016}
+    {"ad": "Büyük Resim", "son": 39.97, "kam": 0.0245},
+    {"ad": "Karışık Liste", "son": 70.43, "kam": 0.0245},
+    {"ad": "Sıralı Liste", "son": 91.02, "kam": 0.0245},
+    {"ad": "Sıralı Liste", "son": 112.41, "kam": 0.0245},
+    {"ad": "Kaç Karşılaştırma?", "son": 146.0, "kam": 0.0245},
+    {"ad": "Düşünelim", "son": 167.54, "kam": 0.0245}
   ],
   ses: [
     ["ana_01.m4a", "ana", 0.8, "Yeni bir üniteye başlıyorsunuz: İleri düzey algoritma uygulamaları."],
