@@ -93,7 +93,7 @@ main{display:grid;grid-template-columns:38% minmax(0,1fr);gap:.8rem;min-height:0
 </section>
 
 <style>
-#sag{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:.6rem;min-height:0}
+#sag{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:.5rem;min-height:0}   /* soru · dönüt şeridi · sahne · seçenek paneli */
 #sahneKap{position:relative;overflow:hidden;min-height:0;background:#DCE8F1}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block}
 #hud{position:absolute;left:.7rem;top:.6rem;display:flex;flex-wrap:wrap;gap:.4rem;max-width:72%}
@@ -113,6 +113,8 @@ main{display:grid;grid-template-columns:38% minmax(0,1fr);gap:.8rem;min-height:0
 #kolBtn button:not(:disabled):hover{box-shadow:0 0 0 .2rem var(--amber) inset}
 </style>
 <section id="sag">
+  <div id="soruSatir"><div id="soru"></div><div id="hak"></div></div>
+  <div id="donut" role="status"></div>
   <div id="sahneKap" class="kart">
     <canvas id="c" aria-label="Kargo deposu sahnesi"></canvas>
     <div id="kolBtn"></div>
@@ -121,10 +123,8 @@ main{display:grid;grid-template-columns:38% minmax(0,1fr);gap:.8rem;min-height:0
   </div>
 
 <style>
-#panel{padding:.7rem 1rem;height:13.2rem;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:.5rem}
-#donut{grid-row:2}
-#govde{grid-row:3}   /* dönüt şeridi sorunun hemen altında, seçeneklerin üstünde durur */
-#soruSatir{display:flex;justify-content:space-between;gap:1rem;align-items:center}
+#panel{padding:.7rem 1rem;height:7.4rem;display:grid;grid-template-rows:minmax(0,1fr)}
+#soruSatir{display:flex;justify-content:space-between;gap:1rem;align-items:center;min-height:1.9rem;padding:0 .4rem}
 #soru{font-size:1.2rem}
 #hak{white-space:nowrap;font-size:1.05rem;color:#55636f}
 #hak i{display:inline-block;width:.85rem;height:.85rem;border-radius:50%;background:var(--mavi);margin-left:.3rem;vertical-align:middle}
@@ -139,7 +139,7 @@ main{display:grid;grid-template-columns:38% minmax(0,1fr);gap:.8rem;min-height:0
 #secenekler button.is,#secenekler button.is:not(:disabled):hover{background:var(--mavi);color:#fff}
 #secenekler button.gor::after{content:" ✓"}
 #tablo{border-collapse:collapse;font-size:1.02rem;margin-left:auto;flex:none}
-#uyg.deney #panel{height:17rem}
+#uyg.deney #panel{height:11rem}
 #uyg.deney #secenekler{max-width:24rem}
 #tablo th,#tablo td{border:.08rem solid var(--cizgi);padding:.1rem .6rem;white-space:nowrap;text-align:left;font-weight:400}
 #tablo th{background:#EAF3FA}
@@ -153,9 +153,7 @@ main{display:grid;grid-template-columns:38% minmax(0,1fr);gap:.8rem;min-height:0
 #donut button{background:var(--mavi);color:#fff;border:0;border-radius:.5rem;padding:.4rem 1rem;white-space:nowrap}
 </style>
   <div id="panel" class="kart">
-    <div id="soruSatir"><div id="soru"></div><div id="hak"></div></div>
     <div id="govde"><div id="secenekler"></div><table id="tablo" hidden></table></div>
-    <div id="donut" role="status"></div>
   </div>
 </section>
 </main>
