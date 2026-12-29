@@ -94,12 +94,14 @@ main{display:grid;grid-template-columns:38% minmax(0,1fr);gap:.8rem;min-height:0
 
 <style>
 #sag{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:.5rem;min-height:0}   /* soru · dönüt şeridi · sahne · seçenek paneli */
-#sahneKap{position:relative;overflow:hidden;min-height:0;background:#DCE8F1}
+#sahneKap{display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;min-height:0;background:#DCE8F1}
+#serit{padding:.6rem .7rem .3rem}   /* sayaçlar görselin üstünde değil, kendi şeridinde */
+#tuvalKap{position:relative;overflow:hidden;min-height:0}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block}
-#hud{position:absolute;left:.7rem;top:.6rem;display:flex;flex-wrap:wrap;gap:.4rem;max-width:72%}
+#hud{display:flex;flex-wrap:wrap;gap:.4rem;min-width:0}
 #hud span{background:rgba(255,255,255,.94);border:.08rem solid var(--cizgi);border-radius:.5rem;padding:.2rem .7rem;font-size:1.1rem}
 #hud span.ana{border-color:var(--kiremit);color:var(--kiremit)}
-#rozet{position:absolute;right:.7rem;top:.6rem;max-width:26%;border-radius:.5rem;padding:.3rem .8rem;font-size:1.1rem;color:#fff;background:var(--yesil)}
+#rozet{flex:none;margin-left:auto;white-space:nowrap;border-radius:.5rem;padding:.2rem .8rem;font-size:1.1rem;color:#fff;background:var(--yesil)}
 #rozet.yok{background:var(--kiremit)}
 #rozet:empty{display:none}
 #kolBtn button{position:absolute;transform:translate(-50%,-50%);border:0;background:transparent;border-radius:.4rem;padding:0}
@@ -113,20 +115,22 @@ main{display:grid;grid-template-columns:38% minmax(0,1fr);gap:.8rem;min-height:0
 #kolBtn button:not(:disabled):hover{box-shadow:0 0 0 .2rem var(--amber) inset}
 </style>
 <section id="sag">
-  <div id="soruSatir"><div id="soru"></div><div id="hak"></div></div>
+  <div id="soruSatir"><div id="soru"></div><div id="rozet" role="status"></div><div id="hak"></div></div>
   <div id="donut" role="status"></div>
   <div id="sahneKap" class="kart">
-    <canvas id="c" aria-label="Kargo deposu sahnesi"></canvas>
-    <div id="kolBtn"></div>
-    <div id="hud" aria-live="polite"></div>
-    <div id="rozet" role="status"></div>
+    <div id="serit"><div id="hud" aria-live="polite"></div></div>
+    <div id="tuvalKap">
+      <canvas id="c" aria-label="Kargo deposu sahnesi"></canvas>
+      <div id="kolBtn"></div>
+    </div>
   </div>
 
 <style>
 #panel{padding:.7rem 1rem;height:7.4rem;display:grid;grid-template-rows:minmax(0,1fr)}
-#soruSatir{display:flex;justify-content:space-between;gap:1rem;align-items:center;min-height:1.9rem;padding:0 .4rem}
+#soruSatir{display:flex;justify-content:space-between;gap:1rem;align-items:center;min-height:2.1rem;padding:0 .4rem}
 #soru{font-size:1.2rem}
 #hak{white-space:nowrap;font-size:1.05rem;color:#55636f}
+#hak:empty{display:none}
 #hak i{display:inline-block;width:.85rem;height:.85rem;border-radius:50%;background:var(--mavi);margin-left:.3rem;vertical-align:middle}
 #hak i.bitti{background:#d5dde4}
 #govde{display:flex;gap:1rem;align-items:flex-start;min-height:0}
@@ -150,6 +154,7 @@ main{display:grid;grid-template-columns:38% minmax(0,1fr);gap:.8rem;min-height:0
 #donut.yanlis{background:#F7D9D1;border-left-color:var(--kiremit)}
 #donut:empty{visibility:hidden}
 #donut span{flex:1}
+#donut b{flex:none;color:var(--mavi);font-weight:700;white-space:nowrap;padding-right:.8rem;border-right:.12rem solid var(--cizgi)}
 #donut button{background:var(--mavi);color:#fff;border:0;border-radius:.5rem;padding:.4rem 1rem;white-space:nowrap}
 </style>
   <div id="panel" class="kart">
@@ -366,19 +371,19 @@ function koliDurum(i, durum, acik) {
 
 /* ---------- Çizim ve animasyon ---------- */
 function boyutla() {
-  const kap = $('#sahneKap'), w = kap.clientWidth, h = kap.clientHeight;
+  const kap = $('#tuvalKap'), w = kap.clientWidth, h = kap.clientHeight;
   if (!w || !h) return;
   R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setSize(w, h, false);
   const a = w / h; kamera.aspect = a;
-  const uzak = Math.max(17.6 / a, 8.0) / (2 * Math.tan(THREE.MathUtils.degToRad(13)));
+  const uzak = Math.max(17.6 / a, 7.5) / (2 * Math.tan(THREE.MathUtils.degToRad(13)));
   const e = THREE.MathUtils.degToRad(15);
-  kamera.position.set(0, 3.1 + Math.sin(e) * uzak, Math.cos(e) * uzak);
-  kamera.lookAt(0, 3.1, 0); kamera.updateProjectionMatrix();
+  kamera.position.set(0, 2.9 + Math.sin(e) * uzak, Math.cos(e) * uzak);
+  kamera.lookAt(0, 2.9, 0); kamera.updateProjectionMatrix();
   yerlestir(); ciz();
 }
 const v3 = new THREE.Vector3();
 function yerlestir() {                      // görünmez düğmeleri kolilerin üstüne oturtur (dokunma ve klavye için)
-  const kap = $('#sahneKap'), w = kap.clientWidth, h = kap.clientHeight;
+  const kap = $('#tuvalKap'), w = kap.clientWidth, h = kap.clientHeight;
   kamera.updateMatrixWorld();
   for (const k of koliler) {
     v3.set(k.x, k.y0, k.z0 + 0.45).project(kamera);
@@ -530,14 +535,16 @@ function soruYaz(metin) { $('#soru').textContent = metin; }
 function hakYaz(kalan, toplam) {
   $('#hak').innerHTML = toplam ? 'Kalan hak' + Array.from({ length: toplam }, (_, i) => `<i${i < kalan ? '' : ' class="bitti"'}></i>`).join('') : '';
 }
-function donut(tur, metin, devamYazi, sesTur) {
+function donut(tur, metin, devamYazi, sesTur, okunan) {      // okunan: cümleden ayrı, renkli yazılan değer (örnek: Dizi[0] = 47)
   // devamYazi verilirse dönüt, opak beyaz katmanda gösterilir ve düğmeye basılana kadar beklenir
   const d = $('#donut'), kat = $('#donutKat'); d.className = ''; d.replaceChildren(); kat.hidden = true;
   if (!metin) return Promise.resolve();
   if (tur === 'dogru' || tur === 'yanlis') sesCal(sesTur || tur);
   if (!devamYazi) {
     d.className = tur || '';
-    const s = document.createElement('span'); s.textContent = metin; d.append(s);
+    const s = document.createElement('span'); s.textContent = metin;
+    if (okunan) { const o = document.createElement('b'); o.textContent = okunan; d.append(o, ' '); }
+    d.append(s);
     queueMicrotask(yaziSigdir); return Promise.resolve();
   }
   return bekle(bitir => {
@@ -620,7 +627,7 @@ async function g1(w) {
       break;
     }
     await w(koliGeri(i, 'gecildi')); vur('art'); yaz(i + 1);
-    donut('', `Dizi[${i}] = ${v}. ${v}, ${x} değerine eşit değildir. i bir artırılır.`);
+    donut('', `${v} değeri, ${x} değerine eşit değildir. i bir artırılır.`, null, null, `Dizi[${i}] = ${v}`);
   }
   await w(sor({ baslik: 'Aranan koli rafta olmasaydı robot kaç koli tarardı?', secenekler: ['1', '6', '9'], dogru: 2,
     gerekce: 'Koli rafta yoksa dokuz kolinin tümü taranır. Bu, doğrusal aramanın en kötü durumudur.' }));
@@ -665,7 +672,7 @@ async function g2(w) {
     }
     const buyuk = st.x > v;
     await w(sor({ baslik: `Orta koli: ${v}. Aranan koli hangi yarıdadır?`, secenekler: ['Sol yarı', 'Sağ yarı'], dogru: buyuk ? 1 : 0, hak: 1,
-      gerekce: buyuk ? `${st.x}, ${v} değerinden büyüktür. Sol yarı ve orta koli elenir.` : `${st.x}, ${v} değerinden küçüktür. Sağ yarı ve orta koli elenir.` }));
+      gerekce: buyuk ? `${st.x} değeri, ${v} değerinden büyüktür. Sol yarı ve orta koli elenir.` : `${st.x} değeri, ${v} değerinden küçüktür. Sağ yarı ve orta koli elenir.` }));
     dugmeler([]); await ikiliEle(w, st, v);
   }
 }
@@ -689,7 +696,7 @@ async function g3(w) {
     await w(tekDugme('Adım')); tur++;
     const orta = (st.B + st.E) / 2, v = await w(ikiliTara(w, st));
     await ikiliEle(w, st, v);
-    donut('', `${tur}. tur: A[${orta}] = ${v}. ${v}, 40 değerinden ${v < 40 ? 'küçüktür. Başlangıç = ' + st.B : 'büyüktür. Bitiş = ' + st.E} olur.`);
+    donut('', `${v} değeri, 40 değerinden ${v < 40 ? 'küçüktür. Başlangıç = ' + st.B : 'büyüktür. Bitiş = ' + st.E} olur.`, null, null, `${tur}. tur: A[${orta}] = ${v}`);
   }
   await w(tekDugme('Adım')); dugmeler([]);
   isaret('c2', 'yok'); vur(null); rozet('Aranan eleman bulunamadı.', true); soruYaz('');
@@ -837,7 +844,7 @@ function tamEkranGuncelle() {
 }
 
 depoKur(); robotKur();
-new ResizeObserver(boyutla).observe($('#sahneKap'));
+new ResizeObserver(boyutla).observe($('#tuvalKap'));
 try { await Promise.race([document.fonts.load('700 20px "Open Sans"'), new Promise(r => setTimeout(r, 1500))]); } catch (e) { /* yazı tipi gelmezse yedek kullanılır */ }
 rafKur(KARISIK9); diyCiz('dogrusal'); boyutla(); git(0); olcekUygula();
 addEventListener('resize', olcekUygula);
