@@ -62,3 +62,17 @@ window.VERI = {
 (function(){ var s = document.createElement('style');
 s.textContent = '.donut{left:0!important;right:0;margin:0 auto;width:-moz-max-content;width:max-content}.donut[data-etk="e4"]{left:1070px!important;right:80px}';
 document.head.appendChild(s); })();
+
+// Oynatıcı çubuğunda, ilerleme çizgisi ile altyazı düğmesi arasında "Tekrar oynat" düğmesi: videoyu baştan başlatır, soruları sıfırlar.
+(function(){
+var oynat = document.getElementById('oynat'), video = document.getElementById('video'), s = document.createElement('style');
+s.textContent = '@media (max-width:340px){#cubuk{min-width:40px}}';
+document.head.appendChild(s);
+var b = document.createElement('button'); b.type = 'button'; b.id = 'tekrar'; b.title = 'Tekrar oynat'; b.setAttribute('aria-label', 'Videoyu baştan tekrar oynatınız.');
+b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4v5.5h-5.5"/><path d="M19.6 14.5a8 8 0 1 1-1.9-8.2L21 9.5"/></svg>';
+var cc = document.getElementById('altyaziDugme'); cc.parentNode.insertBefore(b, cc);
+b.addEventListener('click', function(){
+  if (document.getElementById('perde').style.display === 'none') window.__OYNATICI.git(0);   // henüz başlamadıysa yalnız başlatır
+  if (video.paused) oynat.click();
+});
+})();
