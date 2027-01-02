@@ -161,14 +161,15 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 #ust10{display:flex;align-items:center;justify-content:center;gap:1.6rem;flex:0 0 auto}
 #resim10{width:min(26vh,17rem,40vw);aspect-ratio:1;flex:0 0 auto}
 #kulak10{width:min(17vh,9rem,24vw);height:min(17vh,9rem,24vw)}
-#cumle10{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:calc(var(--b)*.22) calc(var(--b)*.24);--b:min(15vh,9.5rem,calc(92vw/var(--n)));flex:0 0 auto}
+#cumle10{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:calc(var(--b)*.24) calc(var(--b)*.62);--b:min(15vh,9.5rem,calc(92vw/var(--n)));flex:0 0 auto}
 #cumle10 .blk img{height:calc(var(--b)*.88);position:relative;top:calc(var(--b)*-.05);margin:0 calc(var(--b)*.006)}
 #cumle10 .yuvalar{gap:0;padding:0 calc(var(--b)*.07)}
 #cumle10 .yuva{width:calc(var(--b)*.56);min-width:0;height:calc(var(--b)*.74);padding:0;margin:0 calc(var(--b)*.05);border-width:max(2px,calc(var(--b)*.025));border-radius:calc(var(--b)*.1)}
 #cumle10 .yuva.dolu{border-color:transparent;background:none}
 #cumle10 .yuva .blk{min-width:0;height:auto;border:0;border-image:none;padding:0}
 #cumle10 .tamam .yuva{display:flex;width:auto;margin:0;border:0;height:auto}#cumle10 #soz10{display:none}
-#cumle10 .nokta{width:calc(var(--b)*.13);height:calc(var(--b)*.13);border-radius:50%;background:var(--murekkep);align-self:flex-end;margin:0 0 calc(var(--b)*.2) calc(var(--b)*-.14)}
+#cumle10>.blk{position:relative}#cumle10>.blk:last-child{margin-right:calc(var(--b)*.3)}/* nokta son sözcüğe bağlı, tek başına alt satıra inmez */
+#cumle10 .nokta{position:absolute;left:calc(100% + var(--b)*.2);bottom:calc(var(--b)*.12);width:calc(var(--b)*.13);height:calc(var(--b)*.13);border-radius:50%;background:var(--murekkep)}
 #parcalar10{--b:min(14vh,9rem,14vw);min-height:0;flex:0 0 auto}
 .sessiz #resim10{width:min(22vh,15rem,40vw)}.sessiz #parcalar10{--b:min(13vh,8rem,14vw)}
 /* Son */
@@ -494,13 +495,13 @@ function tur10(i,sessiz){simdi10=i;var L=DERS[harf].cumle,x=L[i],C=$("cumle10"),
   turCiz($("tur10"),L,i,biten10,git);
   var r=$("resim10");r.innerHTML="";var rb=yap("button","sec",'<img alt="" src="'+gor(x.g)+'">');rb.setAttribute("aria-label",bas(x.g)+" sözcüğünü dinleyiniz");rb.addEventListener("click",function(){oku([{s:w(x.g),o:r}]);});r.appendChild(rb);
   C.innerHTML="";var en=function(z){return z.length*.6+.4;},top=0,enb=0;
-  x.s.forEach(function(z,n){if(n===x.k)C.appendChild(Y);else C.appendChild(blokImg(z,z,"soz2"));var g=n===x.k?(x.on.length+x.arka.length)*.6+x.ara.length*.68+.4:en(z);top+=g+.24;enb=Math.max(enb,g);});
-  C.style.setProperty("--n",(top+.2).toFixed(2));C.style.setProperty("--m",(enb+.4).toFixed(2));
+  x.s.forEach(function(z,n){if(n===x.k)C.appendChild(Y);else C.appendChild(blokImg(z,z,"soz2"));var g=n===x.k?(x.on.length+x.arka.length)*.6+x.ara.length*.68+.4:en(z);top+=g+.62;enb=Math.max(enb,g);});
+  C.style.setProperty("--n",(top-.2).toFixed(2));C.style.setProperty("--m",(enb+.4).toFixed(2));
   kurma(Y,$("parcalar10"),x.ara.split(""),x.f,bt,cs(i),function(){biten10[i]=true;turCiz($("tur10"),L,i,biten10,git);var j=siradaki(L,biten10,i);if(j<0)bolumBitti(10);
     Y.setAttribute("aria-label",x.s[x.k]);sus();sonra(function(){Y.classList.add("tamam");oku([{s:cs(i),o:[].slice.call(C.children),a:x.m}].concat(j<0?["cum_iyi"]:[]),function(){if(j>=0)sonra(function(){tur10(j);},900);});},CIN);});
   function harfler(z,once){z.split("").forEach(function(c){var o=yap("img");o.alt="";o.src=HARF[c];Y.insertBefore(o,once);});}
   harfler(x.on,Y.firstChild);harfler(x.arka,bt);Y.setAttribute("role","img");Y.setAttribute("aria-label",x.on+" "+x.ara.replace(/./g,"boşluk ")+x.arka);
-  C.appendChild(yap("i","nokta"));
+  C.lastChild.appendChild(yap("i","nokta"));
   if(!sessiz)oku([{s:cs(i),o:$("kulak10"),a:x.m}]);}
 
 var biten6=[],simdi6=0;
